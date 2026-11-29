@@ -132,6 +132,12 @@ src/
   `document.pictureInPictureEnabled` is false (the browser pane, for one). Built
   2026-11-29 without a real Android device to test on; if the window freezes after a
   few minutes in the background, the keep-alive is the thing to look at.
+  It can't open by itself when Chrome is minimized (checked 2026-11-29): Chrome only
+  allows picture-in-picture from a tap, except for a fullscreen video when Home is
+  pressed, and Media Session `enterpictureinpicture` auto-PiP, which needs audible
+  media with audio focus and fires on tab switches (desktop since Chrome 134; Android
+  only behind a flag in late 2025, inside Chrome). An audible media element would
+  fight YouTube for audio focus, so neither fits.
 - **Charts** follow the dataviz skill: one y-axis per panel (form gets its own panel),
   2px lines, hairline grid, crosshair readout plus keyboard and a table view. Series
   colours are `--chart-1..3` in `tokens.css`, validated with the skill's palette
