@@ -68,6 +68,11 @@ export function formatWattRange(range: WattRange): string {
   return range.high === null ? `${range.low}+` : `${range.low}–${range.high}`;
 }
 
+/** Pacing target for the 20-minute test: the average that would confirm the current FTP. */
+export function testTargetWatts(ftp: number): number {
+  return Math.round(ftp / 0.95);
+}
+
 /** Which zone a given output falls into for this FTP. */
 export function zoneForWatts(ftp: number, watts: number): Zone {
   for (const zone of ZONES) {

@@ -10,7 +10,7 @@ import {
 } from 'solid-js';
 import { getRide } from '../domain/library';
 import { totalSeconds, withTimes, type Ride, type TimedSegment } from '../domain/ride';
-import { ZONE_INFO, formatWattRange, wattRange } from '../domain/zones';
+import { ZONE_INFO, formatWattRange, testTargetWatts, wattRange } from '../domain/zones';
 import { formatClock, formatCountdown, formatDuration } from '../domain/format';
 import {
   discardRide,
@@ -24,7 +24,17 @@ import {
 import { HR_SAMPLE_SECONDS } from '../domain/heartRate';
 import { heartRate } from '../lib/heartRate';
 import { HeartRateBadge } from '../components/HeartRateBadge';
-import { elapsedMs, segmentIndexAt } from '../state/clock';
+import {
+  elapsedMs,
+  nextIntervalStart,
+  previousIntervalStart,
+  segmentIndexAt,
+} from '../state/clock';
+import {
+  floatingTimerOpen,
+  floatingTimerSupported,
+  toggleFloatingTimer,
+} from '../state/floatingTimer';
 import { goBack, href, navigate } from '../router';
 import { keepScreenOn, releaseScreen } from '../lib/wakeLock';
 import { changeBeep, countdownBeep, speak, spokenDuration, unlockAudio } from '../lib/cues';
@@ -56,9 +66,22 @@ export function PlayerPage() {
   );
 }
 
-/** Pacing target for the 20-minute test: the average that would confirm the current FTP. */
-function testPace(ftp: number): number {
-  return Math.round(ftp / 0.95);
+function FloatIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+      <rect
+        x="2.5"
+        y="4.5"
+        width="19"
+        height="15"
+        rx="2.5"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      />
+      <rect x="11.5" y="11" width="7.5" height="6" rx="1.25" fill="currentColor" />
+    </svg>
+  );
 }
 
 function Player(props: { ride: Ride }) {
@@ -105,6 +128,13 @@ function Player(props: { ride: Ride }) {
     return `Zone ${s.zone}, ${spokenDuration(s.seconds)}${watts}.`;
   };
 
+  // Announce the first interval on Start, from the player or the floating timer.
+  createEffect(
+    on(started, (now, before) => {
+      if (before === false && now && state.settings.voice) speak(describe(segment()));
+    }),
+  );
+
   // Cue each interval change while riding.
   createEffect(
     on(index, (i, prev) => {
@@ -150,24 +180,25 @@ function Player(props: { ride: Ride }) {
   });
 
   const start = () => {
-    const first = !started();
     unlockAudio();
     keepScreenOn();
     play();
-    if (first && state.settings.voice) speak(describe(timed[0]!));
   };
 
   const togglePause = () => (running() ? pause() : start());
 
-  const next = () => {
-    const n = upcoming();
-    seekTo((n ? n.start : total) * 1000);
-  };
+  const next = () => seekTo(nextIntervalStart(timed, elapsed()) * 1000);
+  const previous = () => seekTo(previousIntervalStart(timed, elapsed()) * 1000);
 
-  const previous = () => {
-    const s = segment();
-    const target = elapsed() - s.start > 3 || s.index === 0 ? s.start : timed[s.index - 1]!.start;
-    seekTo(target * 1000);
+  const [floatError, setFloatError] = createSignal<string | null>(null);
+  const toggleFloat = () => {
+    setFloatError(null);
+    toggleFloatingTimer().catch((error: unknown) => {
+      console.warn('Floating timer failed', error);
+      setFloatError(
+        "Couldn't float the timer. Check that picture-in-picture is allowed for Chrome in the phone's app settings.",
+      );
+    });
   };
 
   const zoneStyle = () => ({
@@ -201,6 +232,18 @@ function Player(props: { ride: Ride }) {
             {formatClock(elapsed())} / {formatClock(total)}
           </span>
         </div>
+        <Show when={floatingTimerSupported()}>
+          <button
+            type="button"
+            class={cx(styles.iconButton, floatingTimerOpen() && styles.iconButtonOn)}
+            onClick={toggleFloat}
+            aria-pressed={floatingTimerOpen()}
+            aria-label="Float the timer over other apps"
+            title="Float the timer over other apps"
+          >
+            <FloatIcon />
+          </button>
+        </Show>
         <button type="button" class={styles.endButton} onClick={() => setEnding(true)}>
           End
         </button>
@@ -232,7 +275,7 @@ function Player(props: { ride: Ride }) {
                 fallback={
                   <span class={styles.watts}>
                     <span class={styles.approx}>≈</span>
-                    {testPace(f())}
+                    {testTargetWatts(f())}
                     <span class={styles.unit}>W</span>
                   </span>
                 }
@@ -263,9 +306,21 @@ function Player(props: { ride: Ride }) {
 
         <Show when={!started()}>
           <p class={styles.ready}>Get set on the bike, then tap Start.</p>
+          <Show when={floatingTimerSupported() && !floatingTimerOpen()}>
+            <p class={cx(styles.hint, styles.tip)}>
+              Watching something? Tap <FloatIcon /> to float the timer over it.
+            </p>
+          </Show>
         </Show>
         <Show when={started() && !running()}>
           <p class={styles.ready}>Paused</p>
+        </Show>
+        <Show when={floatError()}>
+          {(message) => (
+            <p class={styles.hint} role="alert">
+              {message()}
+            </p>
+          )}
         </Show>
       </section>
 

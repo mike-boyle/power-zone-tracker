@@ -117,6 +117,21 @@ src/
 - **Fitness / fatigue / form** (`domain/load.ts`): the standard CTL/ATL/TSB model
   (42- and 7-day time constants, form = yesterday's fitness − fatigue). The Progress
   page can project the rest of the plan by spreading remaining rides from tomorrow.
+- **Floating timer** (the player's picture-in-picture button): lets the rider watch
+  YouTube full screen with the ride countdown floating over it. A page can only float
+  over other apps through _video_ picture-in-picture (Document PiP is desktop-only), so
+  `lib/canvasPip.ts` draws on a canvas, captures it as a muted video and puts that in
+  PiP; Media Session actions (play/pause, next/previous track) become the window's
+  buttons and drive the same store functions as the player. `state/floatingTimer.ts`
+  reads the store, so it keeps going on any screen; `components/floatingTimerCard.ts`
+  is the card (view model tested, drawing reads the design tokens). While it's open,
+  `startKeepAlive()` in `lib/cues.ts` plays a 20 Hz tone at −40 dBFS: inaudible, but
+  Chrome counts the page as playing audio, which stops Chrome on Android freezing the
+  backgrounded page after ~5 minutes (that would stop the timer, cues and HR logging).
+  Web Audio doesn't take audio focus, so YouTube keeps playing. The button hides where
+  `document.pictureInPictureEnabled` is false (the browser pane, for one). Built
+  2026-11-29 without a real Android device to test on; if the window freezes after a
+  few minutes in the background, the keep-alive is the thing to look at.
 - **Charts** follow the dataviz skill: one y-axis per panel (form gets its own panel),
   2px lines, hairline grid, crosshair readout plus keyboard and a table view. Series
   colours are `--chart-1..3` in `tokens.css`, validated with the skill's palette
@@ -128,7 +143,10 @@ src/
 ## Verifying UI changes
 
 In dev, `pzt.simulateHeartRate()` in the console fakes a connected strap, since the
-browser pane has no real Bluetooth device to pair with.
+browser pane has no real Bluetooth device to pair with. The pane has no
+picture-in-picture either: `pzt.previewFloatingTimer()` draws the floating timer card in
+the corner of the page instead (call what it returns to remove it). The pane also
+never hides background tabs, so it can't show what happens to a backgrounded page.
 
 The player (`src/pages/PlayerPage.tsx`) is the screen that matters most: it has to be
 readable at arm's length on a handlebar mount. Check changes at 375×812 portrait and

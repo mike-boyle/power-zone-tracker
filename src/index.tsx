@@ -5,6 +5,7 @@ import { App } from './App';
 import { requestPersistentStorage } from './state/storage';
 import { reconnectRememberedHeartRate } from './state/heartRateDevice';
 import { simulateHeartRate } from './lib/heartRate';
+import { previewFloatingTimer } from './state/floatingTimer';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root');
@@ -14,8 +15,10 @@ requestPersistentStorage();
 reconnectRememberedHeartRate();
 
 if (import.meta.env.DEV) {
-  // Check heart rate UI without a strap: run `pzt.simulateHeartRate()` in the console.
-  Object.assign(window, { pzt: { simulateHeartRate } });
+  // Console helpers for checking UI the browser pane can't do for real:
+  // `pzt.simulateHeartRate()` fakes a strap; `pzt.previewFloatingTimer()` draws
+  // the picture-in-picture timer in the page (call the result to remove it).
+  Object.assign(window, { pzt: { simulateHeartRate, previewFloatingTimer } });
 }
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
