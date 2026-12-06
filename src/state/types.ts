@@ -1,6 +1,7 @@
 import type { PlannedWeek } from '../domain/plan';
 import type { DaysPerWeek } from '../domain/programs';
 import type { Feel } from '../domain/feel';
+import type { TimerLayout } from '../domain/timerLayout';
 
 export interface PlanRef {
   planId: string;
@@ -92,6 +93,8 @@ export interface Settings {
   hrDevice: { id: string; name: string } | null;
   /** Key of the FTP suggestion the rider said "not now" to. */
   dismissedFtpSuggestion: string | null;
+  /** What the floating timer shows. */
+  floatingTimer: TimerLayout;
 }
 
 export interface AppState {

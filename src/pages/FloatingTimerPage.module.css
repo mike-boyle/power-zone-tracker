@@ -1,0 +1,49 @@
+.note {
+  font-size: var(--text-sm);
+  color: var(--color-warning);
+}
+
+.muted {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* The example stays in view while the controls scroll under it. */
+.dock {
+  z-index: var(--z-sticky);
+  margin: 0 calc(var(--space-4) * -1);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-bg);
+}
+
+.preview {
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+.rows {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.choice {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.choiceLabel {
+  font-weight: var(--weight-medium);
+}
+
+/* Pinned only where there's height to spare; in landscape it would fill the screen. */
+@media (min-height: 600px) {
+  .dock {
+    position: sticky;
+    top: var(--safe-top);
+  }
+
+  /* While a ride is open its banner is pinned to the top; sit below it. */
+  .dockUnderBanner {
+    top: calc(var(--safe-top) + var(--banner-height));
+  }
+}

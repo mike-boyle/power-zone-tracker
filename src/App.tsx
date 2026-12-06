@@ -11,6 +11,7 @@ import { RideDetailPage } from './pages/RideDetailPage';
 import { PlayerPage } from './pages/PlayerPage';
 import { SummaryPage } from './pages/SummaryPage';
 import { YouPage } from './pages/YouPage';
+import { FloatingTimerPage } from './pages/FloatingTimerPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { SwapPage } from './pages/SwapPage';
 import { ProgressPage } from './pages/ProgressPage';
@@ -63,6 +64,9 @@ export function App() {
         <Match when={summaryRoute()}>{(r) => <SummaryPage id={r().id} />}</Match>
         <Match when={route().name === 'you'}>
           <YouPage />
+        </Match>
+        <Match when={route().name === 'floatingTimer'}>
+          <FloatingTimerPage />
         </Match>
       </Switch>
       <Show when={!fullScreen()}>

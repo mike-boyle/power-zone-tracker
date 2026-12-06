@@ -129,15 +129,32 @@ src/
   Chrome counts the page as playing audio, which stops Chrome on Android freezing the
   backgrounded page after ~5 minutes (that would stop the timer, cues and HR logging).
   Web Audio doesn't take audio focus, so YouTube keeps playing. The button hides where
-  `document.pictureInPictureEnabled` is false (the browser pane, for one). Built
-  2026-11-29 without a real Android device to test on; if the window freezes after a
-  few minutes in the background, the keep-alive is the thing to look at.
+  `document.pictureInPictureEnabled` is false (the browser pane, for one). The owner
+  confirmed on their phone (2026-12-06) that the window keeps running with YouTube
+  playing; if it ever freezes after a few minutes in the background, the keep-alive
+  is the thing to look at.
   It can't open by itself when Chrome is minimized (checked 2026-11-29): Chrome only
   allows picture-in-picture from a tap, except for a fullscreen video when Home is
   pressed, and Media Session `enterpictureinpicture` auto-PiP, which needs audible
   media with audio focus and fires on tab switches (desktop since Chrome 134; Android
   only behind a flag in late 2025, inside Chrome). An audible media element would
   fight YouTube for audio focus, so neither fits.
+- **Floating timer layout** is the rider's choice (`TimerLayout` in
+  `domain/timerLayout.ts`, saved as `settings.floatingTimer`, filled in for older saves
+  by `normalizeTimerLayout` in `normalize()`). The zone, its watts and the interval
+  countdown are always shown; the layout picks which of the two numbers is the big one
+  and switches the rest on or off: interval bar, what's next and cues, heart rate, ride
+  time (left or elapsed) and a ride progress bar. Switches with one live example were
+  chosen over fixed presets. `timerCard()` turns the layout into what's on the card
+  (`hero`, `aside`, and null or empty for anything switched off); `drawTimerCard()`
+  places the rows from the bottom edge up and gives the hero whatever height is left,
+  so fewer rows means a bigger number. Statuses the rider needs (paused, press play,
+  the FTP test's kJ reminder, ride complete) show even with "what's next" off. The
+  settings screen is `#/you/floating-timer` (`FloatingTimerPage`, linked from You →
+  During rides); `FloatingTimerPreview` draws its example with the same code as the
+  real window, and the open window re-reads the layout every frame. To add a field:
+  `TimerLayout` and its default, `normalizeTimerLayout`, `timerCard`, `drawTimerCard`,
+  and a control on the page.
 - **Charts** follow the dataviz skill: one y-axis per panel (form gets its own panel),
   2px lines, hairline grid, crosshair readout plus keyboard and a table view. Series
   colours are `--chart-1..3` in `tokens.css`, validated with the skill's palette
@@ -151,8 +168,9 @@ src/
 In dev, `pzt.simulateHeartRate()` in the console fakes a connected strap, since the
 browser pane has no real Bluetooth device to pair with. The pane has no
 picture-in-picture either: `pzt.previewFloatingTimer()` draws the floating timer card in
-the corner of the page instead (call what it returns to remove it). The pane also
-never hides background tabs, so it can't show what happens to a backgrounded page.
+the corner of the page instead (call what it returns to remove it), and the example on
+the floating timer settings screen (`#/you/floating-timer`) draws the same card for a
+fixed moment in a ride. The pane also never hides background tabs, so it can't show what happens to a backgrounded page.
 
 The player (`src/pages/PlayerPage.tsx`) is the screen that matters most: it has to be
 readable at arm's length on a handlebar mount. Check changes at 375×812 portrait and

@@ -18,6 +18,7 @@ export type Route =
   | { name: 'play' }
   | { name: 'summary'; id: string }
   | { name: 'you' }
+  | { name: 'floatingTimer' }
   | { name: 'notFound' };
 
 const [hash, setHash] = createSignal(typeof location === 'undefined' ? '' : location.hash);
@@ -73,7 +74,8 @@ export function parseRoute(raw: string): Route {
     case 'summary':
       return parts[1] ? { name: 'summary', id: parts[1] } : { name: 'notFound' };
     case 'you':
-      return { name: 'you' };
+      if (!parts[1]) return { name: 'you' };
+      return parts[1] === 'floating-timer' ? { name: 'floatingTimer' } : { name: 'notFound' };
     default:
       return { name: 'notFound' };
   }

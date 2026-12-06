@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { timerCard } from './floatingTimerCard';
 import { rideStatus } from '../state/clock';
 import { parseIntervals, withTimes } from '../domain/ride';
+import { DEFAULT_TIMER_LAYOUT, type TimerLayout } from '../domain/timerLayout';
 
 // Z2 for 60 s, Z4 for 120 s with a cue, the 20-minute test, Z1 for 60 s.
 const segments = withTimes(parseIntervals("2@1 4@2'Add resistance' 1@1"));
@@ -19,6 +20,11 @@ const at = (seconds: number, phase: 'running' | 'paused' | 'ready' = 'running') 
     0,
   );
 
+const layout = (changes: Partial<TimerLayout>): TimerLayout => ({
+  ...DEFAULT_TIMER_LAYOUT,
+  ...changes,
+});
+
 describe('timerCard', () => {
   it('shows the zone, its watts, the countdown and what is next', () => {
     const card = timerCard(at(15), 250, null);
@@ -26,8 +32,8 @@ describe('timerCard', () => {
       zone: 2,
       dim: false,
       title: 'Zone 2',
-      target: '138–187 W',
-      clock: '0:45',
+      aside: '138–187 W',
+      hero: '0:45',
       footer: 'Next: Z4 · 2:00 · 226–262 W',
     });
     expect(card.progress).toBeCloseTo(0.25);
@@ -35,7 +41,7 @@ describe('timerCard', () => {
 
   it('names the zone instead of watts without an FTP', () => {
     expect(timerCard(at(15), null, null)).toMatchObject({
-      target: 'Endurance',
+      aside: 'Endurance',
       footer: 'Next: Z4 · 2:00',
     });
   });
@@ -47,7 +53,7 @@ describe('timerCard', () => {
 
   it('paces the FTP test and reminds about the output reading', () => {
     const start = timerCard(at(185), 250, null);
-    expect(start).toMatchObject({ title: 'FTP test', target: '≈263 W' });
+    expect(start).toMatchObject({ title: 'FTP test', aside: '≈263 W' });
     expect(start.footer).toBe('Note your total output (kJ) now');
     expect(timerCard(at(700), 250, null).footer).toBe('Next: Z1 · 1:00 · 0–137 W');
   });
@@ -56,7 +62,7 @@ describe('timerCard', () => {
     expect(timerCard(at(15, 'paused'), 250, null)).toMatchObject({ dim: true, footer: 'Paused' });
     expect(timerCard(at(0, 'ready'), 250, null)).toMatchObject({
       dim: true,
-      clock: '1:00',
+      hero: '1:00',
       footer: 'Press play to start',
     });
   });
@@ -72,16 +78,93 @@ describe('timerCard', () => {
     expect(timerCard(at(5000), 250, null)).toMatchObject({
       zone: null,
       title: 'Ride complete',
-      clock: '24:00',
+      aside: '',
+      hero: '24:00',
       footer: 'Open the app to save it',
+      ride: null,
     });
   });
 
   it('shows the time ridden once the ride is saved', () => {
-    expect(timerCard(null, 250, null, 1440)).toMatchObject({
+    expect(timerCard(null, 250, null, DEFAULT_TIMER_LAYOUT, 1440)).toMatchObject({
       title: 'Ride complete',
-      clock: '24:00',
+      hero: '24:00',
       footer: 'Saved',
     });
+  });
+});
+
+describe('timerCard layout', () => {
+  it('shows the ride time left and how far through, by default', () => {
+    const card = timerCard(at(15), 250, null);
+    expect(card.ride?.label).toBe('23:45 left');
+    expect(card.ride?.progress).toBeCloseTo(15 / 1440);
+  });
+
+  it('ticks the ride time in step with the interval countdown', () => {
+    // Half a second into the last interval: both round up together.
+    const card = timerCard(at(1380.5), 250, null);
+    expect(card.hero).toBe('1:00');
+    expect(card.ride?.label).toBe('1:00 left');
+  });
+
+  it('can show the ride time elapsed instead', () => {
+    const card = timerCard(at(75.6), 250, null, layout({ rideTime: 'elapsed' }));
+    expect(card.ride?.label).toBe('1:15 / 24:00');
+  });
+
+  it('keeps the ride bar without a time, and the time without a bar', () => {
+    expect(timerCard(at(720), 250, null, layout({ rideTime: 'off' })).ride).toEqual({
+      label: '',
+      progress: 0.5,
+    });
+    expect(timerCard(at(720), 250, null, layout({ rideBar: false })).ride).toEqual({
+      label: '12:00 left',
+      progress: null,
+    });
+  });
+
+  it('drops the ride line when both are off', () => {
+    const card = timerCard(at(15), 250, null, layout({ rideTime: 'off', rideBar: false }));
+    expect(card.ride).toBeNull();
+  });
+
+  it('makes the watts the big number and moves the countdown beside the zone', () => {
+    expect(timerCard(at(15), 250, null, layout({ emphasis: 'watts' }))).toMatchObject({
+      title: 'Zone 2',
+      aside: '0:45',
+      hero: '138–187 W',
+    });
+    expect(timerCard(at(185), 250, null, layout({ emphasis: 'watts' }))).toMatchObject({
+      aside: '19:55',
+      hero: '≈263 W',
+    });
+  });
+
+  it('keeps the countdown big when there are no watts to show', () => {
+    expect(timerCard(at(15), null, null, layout({ emphasis: 'watts' }))).toMatchObject({
+      aside: 'Endurance',
+      hero: '0:45',
+    });
+    expect(timerCard(at(5000), 250, null, layout({ emphasis: 'watts' })).hero).toBe('24:00');
+  });
+
+  it('hides the interval bar, what is next and heart rate when switched off', () => {
+    const card = timerCard(
+      at(70),
+      250,
+      141,
+      layout({ intervalBar: false, next: false, heartRate: false }),
+    );
+    expect(card).toMatchObject({ progress: null, footer: '', heartRate: null });
+    expect(timerCard(at(1400), 250, null, layout({ next: false })).footer).toBe('');
+  });
+
+  it('still says what the rider needs to know with what is next switched off', () => {
+    const quiet = layout({ next: false });
+    expect(timerCard(at(15, 'paused'), 250, null, quiet).footer).toBe('Paused');
+    expect(timerCard(at(0, 'ready'), 250, null, quiet).footer).toBe('Press play to start');
+    expect(timerCard(at(185), 250, null, quiet).footer).toBe('Note your total output (kJ) now');
+    expect(timerCard(at(5000), 250, null, quiet).footer).toBe('Open the app to save it');
   });
 });

@@ -106,6 +106,8 @@
 
   --content-max: 640px;
   --tabbar-height: 60px;
+  /* The active ride banner, not counting the safe area above it. */
+  --banner-height: 38px;
   --tap-min: 44px;
 
   --safe-top: env(safe-area-inset-top, 0px);

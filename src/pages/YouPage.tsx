@@ -112,6 +112,22 @@ export function YouPage() {
             checked={state.settings.voice}
             onChange={(v) => setSetting('voice', v)}
           />
+          <a class={styles.rowLink} href={href('/you/floating-timer')}>
+            <span class={styles.rowText}>
+              <span class={styles.rowLabel}>Floating timer</span>
+              <span class={styles.muted}>Choose what the picture-in-picture window shows.</span>
+            </span>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path
+                d="M9 5l7 7-7 7"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.25"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
         </div>
         <Show when={!wakeLockSupported()}>
           <p class={styles.note}>

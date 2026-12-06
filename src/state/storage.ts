@@ -1,3 +1,4 @@
+import { DEFAULT_TIMER_LAYOUT, normalizeTimerLayout } from '../domain/timerLayout';
 import type { AppState } from './types';
 
 const KEY = 'power-zone-tracker:v1';
@@ -11,6 +12,7 @@ export function defaultState(): AppState {
       voice: false,
       hrDevice: null,
       dismissedFtpSuggestion: null,
+      floatingTimer: { ...DEFAULT_TIMER_LAYOUT },
     },
     ftpHistory: [],
     plan: null,
@@ -27,7 +29,11 @@ export function normalize(raw: unknown): AppState {
   if (data.version !== 1) return base;
   return {
     version: 1,
-    settings: { ...base.settings, ...data.settings },
+    settings: {
+      ...base.settings,
+      ...data.settings,
+      floatingTimer: normalizeTimerLayout(data.settings?.floatingTimer),
+    },
     ftpHistory: Array.isArray(data.ftpHistory) ? data.ftpHistory : [],
     plan: data.plan ?? null,
     history: Array.isArray(data.history) ? data.history : [],

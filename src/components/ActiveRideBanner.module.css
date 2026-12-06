@@ -5,6 +5,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  /* A known height, so things pinned under it know where to stop. */
+  height: calc(var(--safe-top) + var(--banner-height));
   padding: calc(var(--safe-top) + var(--space-2)) calc(var(--safe-right) + var(--space-4))
     var(--space-2) calc(var(--safe-left) + var(--space-4));
   background: var(--color-primary);

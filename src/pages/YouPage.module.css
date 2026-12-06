@@ -18,6 +18,30 @@
   gap: var(--space-3);
 }
 
+/* A settings row that opens its own screen; lines up with the toggles above it. */
+.rowLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--tap-min);
+  color: inherit;
+}
+
+.rowLink svg {
+  flex: none;
+  color: var(--color-text-subtle);
+}
+
+.rowText {
+  display: grid;
+  gap: var(--space-0-5);
+}
+
+.rowLabel {
+  font-weight: var(--weight-medium);
+}
+
 .note {
   margin-top: var(--space-3);
   font-size: var(--text-sm);

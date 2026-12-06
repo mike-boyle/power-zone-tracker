@@ -54,11 +54,9 @@ function draw(ctx: CanvasRenderingContext2D): void {
   if (now) lastElapsed = now.elapsed;
   // Ride saved or discarded with the app in front: nothing left to float.
   else if (document.visibilityState === 'visible') void closeCanvasPip();
-  drawTimerCard(
-    ctx,
-    timerCard(now, state.settings.ftp, heartRate.bpm(), lastElapsed),
-    readCardPalette(),
-  );
+  // Read every frame, so a layout change shows up in the open window straight away.
+  const { ftp, floatingTimer: layout } = state.settings;
+  drawTimerCard(ctx, timerCard(now, ftp, heartRate.bpm(), layout, lastElapsed), readCardPalette());
 }
 
 function skip(to: (segments: readonly TimedSegment[], seconds: number) => number): void {
