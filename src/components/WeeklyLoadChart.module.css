@@ -42,7 +42,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: var(--color-accent);
+  background: var(--color-text);
 }
 
 .current .planned {

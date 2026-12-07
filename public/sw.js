@@ -3,7 +3,7 @@
 // cache-first and fetched once.
 
 // Bump when a file with a fixed name changes (the icon), so it isn't served stale.
-const CACHE = 'power-zone-tracker-v2';
+const CACHE = 'power-zone-tracker-v3';
 const SHELL = ['./', './manifest.webmanifest', './icon.svg'];
 const MAX_ENTRIES = 60;
 

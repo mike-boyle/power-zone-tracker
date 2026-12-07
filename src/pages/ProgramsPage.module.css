@@ -21,8 +21,8 @@
   text-transform: uppercase;
   padding: var(--space-0-5) var(--space-2);
   border-radius: var(--radius-sm);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--color-selected);
+  color: var(--color-on-selected);
 }
 
 .tagline {

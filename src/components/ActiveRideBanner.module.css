@@ -1,4 +1,4 @@
-/* Ink, so it stands apart from the orange page header under it. */
+/* A tinted strip with an orange edge, so it stands apart from the header under it. */
 .banner {
   position: sticky;
   top: 0;
@@ -10,8 +10,9 @@
   height: calc(var(--safe-top) + var(--banner-height));
   padding: calc(var(--safe-top) + var(--space-2)) calc(var(--safe-right) + var(--space-4))
     var(--space-2) calc(var(--safe-left) + var(--space-4));
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: var(--color-surface);
+  border-bottom: 2px solid var(--color-accent);
+  color: var(--color-text);
   text-decoration: none;
   font-size: var(--text-sm);
 }
@@ -33,7 +34,7 @@
 }
 
 .cta {
-  color: var(--color-accent);
+  color: var(--color-link);
   font-style: italic;
   font-weight: var(--weight-black);
   text-transform: uppercase;

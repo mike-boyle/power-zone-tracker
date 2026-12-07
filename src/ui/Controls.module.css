@@ -18,8 +18,8 @@
 }
 
 .segmentOn {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--color-selected);
+  color: var(--color-on-selected);
 }
 
 .toggleRow {
@@ -71,11 +71,11 @@
 }
 
 .switch:checked {
-  background: var(--color-accent);
+  background: var(--color-selected);
 }
 
 .switch:checked::after {
-  background: var(--color-ink);
+  background: var(--color-on-selected);
   transform: translateX(20px);
 }
 

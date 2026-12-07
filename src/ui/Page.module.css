@@ -6,21 +6,10 @@
   padding-bottom: calc(var(--tabbar-height) + var(--safe-bottom) + var(--space-12) + 72px);
 }
 
-/*
- * The orange header is a small theme of its own: everything on it is drawn in
- * ink, whichever way the rest of the app is themed.
- */
+/* On the page background; the striped band under it is what sets it apart. */
 .header {
-  --color-text: var(--color-ink);
-  --color-text-muted: var(--color-ink);
-  --color-text-subtle: var(--color-ink);
-  --color-rule: var(--color-ink);
-  --color-link: var(--color-ink);
-  --color-focus: var(--color-ink);
-  --color-surface: color-mix(in srgb, var(--color-ink) 10%, transparent);
-  --color-surface-sunken: color-mix(in srgb, var(--color-ink) 14%, transparent);
-  background: var(--color-accent);
-  color: var(--color-ink);
+  /* A ride wheel up here sits on the page, not on a colour. */
+  --tire: var(--wheel-tire-page);
   padding: calc(var(--safe-top) + var(--space-3)) calc(var(--safe-right) + var(--space-4))
     var(--space-3) calc(var(--safe-left) + var(--space-4));
 }
@@ -71,7 +60,7 @@
 }
 
 .stripes {
-  height: 10px;
+  height: 5px;
   background: repeating-linear-gradient(
     135deg,
     var(--color-ink) 0 12px,

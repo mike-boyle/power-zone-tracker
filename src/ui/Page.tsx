@@ -4,15 +4,15 @@ import { cx } from '../lib/cx';
 import styles from './Page.module.css';
 
 /**
- * Standard screen: an orange header with an optional back button and a title,
- * a striped band under it, and a centred content column.
+ * Standard screen: a header with an optional back button and a title, a thin
+ * striped band under it, and a centred content column.
  */
 export function Page(props: {
   title: string;
   subtitle?: JSX.Element;
   back?: string;
   action?: JSX.Element;
-  /** Extra header content under the title, still on orange. */
+  /** Extra header content under the title, above the striped band. */
   hero?: JSX.Element;
   /** Replace the title row altogether; the content must include the page's `h1`. */
   header?: JSX.Element;

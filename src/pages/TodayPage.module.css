@@ -16,6 +16,7 @@
 }
 
 .ftp {
+  color: inherit;
   white-space: nowrap;
 }
 
@@ -25,12 +26,12 @@
   gap: var(--space-3);
 }
 
-/* A race number: a white tag, a little off square. */
+/* A race number: an orange tag, a little off square. */
 .bib {
   flex: none;
   padding: 0 var(--space-3);
-  background: var(--color-paper);
-  color: var(--color-ink);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
   font-size: var(--text-2xl);
   font-style: italic;
   font-weight: var(--weight-black);

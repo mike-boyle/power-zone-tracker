@@ -56,22 +56,25 @@ public, which is fine because the app holds no secrets (user data is on-device o
   changes, bump it and migrate in `normalize()` in `src/state/storage.ts`.
 - **PWA**: hand-written `public/sw.js` (network-first for the page, cache-first for
   hashed assets) and `public/manifest.webmanifest`. Icons are generated PNGs; the SVG
-  source is `public/icon.svg` (zones 1–6 round a wheel). Bump the cache name in `sw.js`
-  when a file with a fixed name, like an icon, changes.
+  source is `public/icon.svg` (zones 1–6 round a wheel on ink, orange hub). Bump the
+  cache name in `sw.js` when a file with a fixed name, like an icon, changes.
 
 ## Design
 
 The owner chose this look on 2026-12-07 from mocked-up directions: "Race Dial", a race
 poster crossed with a ride dial. They asked for it because the old one felt generic, and
-they particularly like the dials, the personality and the orange.
+they particularly like the dials and the personality.
 
-- **Signature orange** (`--color-accent`): every page header (`ui/Page.tsx`, with a
-  striped band under it), primary buttons, the active tab. It is also Zone 5's colour;
-  that's accepted because zones are always named. Orange as _text_ is `--color-link`
-  (the fill colour doesn't have the contrast).
-- The header remaps text, rule and surface tokens to ink, so anything placed on it
-  reads in both themes. Don't put a `Dialog` trigger inside it (the dialog would
-  inherit those tokens).
+- **Orange is a spark, not a surface.** The first build had orange page headers, tabs and
+  switches; on their phone the owner found that too intense, and chose "orange only on
+  actions" over a softer orange or none. `--color-accent` is for main buttons (Start,
+  Pause), links (`--color-link`; the fill colour lacks contrast as text), the stage tag,
+  the next ride's ring or tag, the thin striped band and the banner's edge. Selected
+  states (tabs, segments, chips, switches) use `--color-selected`, the inverted text
+  colour. Don't add large orange areas. It is also Zone 5's colour; that's accepted
+  because zones are always named.
+- **Headers** (`ui/Page.tsx`) sit on the page background with the striped band under
+  them; the status bar matches that background.
 - **Type has three voices**: headings and buttons are wide black italic capitals
   (`--stretch-wide`; `h1`–`h3` get this globally), big numbers are narrow black italic
   (`--stretch-narrow`), everything else is normal width. Buttons wrap long labels,
@@ -139,8 +142,8 @@ src/
 
 - **Heart rate** comes from a Bluetooth strap via Web Bluetooth (`src/lib/heartRate.ts`,
   standard Heart Rate Service 0x180D). The owner's strap is a Garmin HRM-Pro (ANT+ and
-  Bluetooth, two Bluetooth connections). Their phone is probably Android (they use Google
-  Fit; not confirmed). Chrome on Android supports Web Bluetooth; Safari on iOS doesn't,
+  Bluetooth, two Bluetooth connections). Their phone is Android (they use it with Chrome;
+  seen in a screenshot, 2026-12-07). Chrome on Android supports Web Bluetooth; Safari on iOS doesn't,
   so the heart rate UI hides itself there. Readings
   are stored every 5 s of ride position on the active ride, then summarised (avg/max)
   with the samples on the saved record. Pairing must start from a tap; reconnecting

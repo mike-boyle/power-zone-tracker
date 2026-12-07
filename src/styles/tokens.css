@@ -131,7 +131,10 @@
   --color-ink: var(--p-ink-900);
   --color-paper: var(--p-white);
 
-  /* The signature orange: page headers and main actions. */
+  /*
+   * The signature orange, kept for things to act on (main buttons) and to find
+   * next (the stage tag, the next ride). Not for large areas or selected states.
+   */
   --color-accent: var(--p-orange-500);
   --color-accent-hover: var(--p-orange-600);
   --color-on-accent: var(--p-ink-900);
@@ -174,6 +177,10 @@
   --type-max: var(--zone-6);
   --type-recovery: var(--zone-1);
   --type-test: var(--zone-7);
+
+  /* A selected tab, segment, chip or switch: the text colour, inverted. */
+  --color-selected: var(--color-text);
+  --color-on-selected: var(--color-bg);
 
   /* ── Semantic: light (default) ────────────────────────────────────── */
   color-scheme: light dark;

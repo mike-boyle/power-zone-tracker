@@ -31,9 +31,9 @@
 }
 
 .chipOn {
-  background: var(--color-accent);
-  border-color: var(--color-ink);
-  color: var(--color-on-accent);
+  background: var(--color-selected);
+  border-color: var(--color-selected);
+  color: var(--color-on-selected);
 }
 
 .chipDot {
