@@ -190,7 +190,11 @@ src/
   number. With the wheel on, the numbers take a column beside it and the ride time goes
   inside it (the owner preferred a big number beside the wheel over a countdown inside
   it); with it off they get the full width. Canvas takes the font's width only as
-  keywords (`ctx.fontStretch`). Statuses the rider needs (paused, press play, the FTP
+  keywords (`ctx.fontStretch`). **The window's shape isn't ours**: Chrome on Android
+  stretches the video to fill it, and the owner's phone (2026-12-07) opened it about
+  3:2, squashing the 16:9 card. So `canvasPip` gives the hidden video element the
+  canvas's shape, follows the window's reported size by changing the canvas height, and
+  `drawTimerCard` lays out to whatever height it gets (don't assume 360). Statuses the rider needs (paused, press play, the FTP
   test's kJ reminder, ride complete) show even with "what's next" off. The settings
   screen is `#/you/floating-timer` (`FloatingTimerPage`, linked from You → During
   rides); `FloatingTimerPreview` draws its example with the same code as the real

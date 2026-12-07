@@ -166,12 +166,16 @@ export function readCardPalette(): CardPalette {
   };
 }
 
-/** Layout units: the card is designed at 640×360 and scaled to the canvas. */
+/**
+ * Layout units: the card is 640 wide and scaled to the canvas. It is designed
+ * 360 tall (16:9), and lays out to whatever height the canvas gives it, since
+ * a phone's floating window may be a squarer shape.
+ */
 export const CARD_WIDTH = 640;
 export const CARD_HEIGHT = 360;
 const PAD = 28;
-/** Baseline of the lowest row of text. */
-const LAST_BASELINE = CARD_HEIGHT - 22;
+/** Space under the lowest row of text. */
+const BOTTOM = 22;
 /** How tall capitals and digits are for a font size, near enough for Archivo. */
 const CAP = 0.72;
 /** Space between the rows under the hero, and between the hero and its neighbours. */
@@ -257,13 +261,15 @@ function drawWheel(
   card: TimerCard,
   segments: readonly Segment[],
   palette: CardPalette,
+  /** Height of the wheel's centre. */
+  y: number,
 ): void {
   const complete = card.zone === null;
   const total = totalSeconds(segments);
   const position = (card.ride?.progress ?? 0) * total;
 
   ctx.save();
-  ctx.translate(WHEEL.x, WHEEL.y);
+  ctx.translate(WHEEL.x, y);
   ctx.scale(WHEEL.radius / WHEEL_RADIUS, WHEEL.radius / WHEEL_RADIUS);
 
   ctx.fillStyle = complete ? palette.tireOnSurface : palette.tire;
@@ -320,10 +326,10 @@ function drawWheel(
   ctx.fillStyle = palette.marker;
   ctx.textAlign = 'center';
   fitFont(ctx, 'number', time, 56, palette.font, room);
-  ctx.fillText(time, WHEEL.x, WHEEL.y + 12);
+  ctx.fillText(time, WHEEL.x, y + 12);
   const small = rest.join(' ').toUpperCase();
   fitFont(ctx, 'text', small, 19, palette.font, room);
-  ctx.fillText(small, WHEEL.x, WHEEL.y + 36);
+  ctx.fillText(small, WHEEL.x, y + 36);
 }
 
 export function drawTimerCard(
@@ -334,6 +340,8 @@ export function drawTimerCard(
   segments?: readonly Segment[],
 ): void {
   const scale = ctx.canvas.width / CARD_WIDTH;
+  const cardHeight = ctx.canvas.height / scale;
+  const lastBaseline = cardHeight - BOTTOM;
   const zone = card.zone ? palette.zones[card.zone] : null;
   const ink = zone ? zone.ink : palette.text;
   const font = palette.font;
@@ -347,15 +355,16 @@ export function drawTimerCard(
   ctx.save();
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.fillStyle = zone ? zone.fill : palette.surface;
-  ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
+  ctx.fillRect(0, 0, CARD_WIDTH, cardHeight);
   if (card.dim && zone) {
     ctx.globalAlpha = 0.38;
     ctx.fillStyle = zone.fade;
-    ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
+    ctx.fillRect(0, 0, CARD_WIDTH, cardHeight);
     ctx.globalAlpha = 1;
   }
 
-  if (wheel) drawWheel(ctx, card, wheel, palette);
+  // A taller window moves the wheel down by half the extra, to stay balanced.
+  if (wheel) drawWheel(ctx, card, wheel, palette, WHEEL.y + (cardHeight - CARD_HEIGHT) / 2);
 
   ctx.fillStyle = ink;
   ctx.textBaseline = 'alphabetic';
@@ -391,7 +400,7 @@ export function drawTimerCard(
   // The rows under the hero go in from the bottom edge up, so the hero gets
   // whatever height the rider's layout leaves. `floor` is the bottom of the
   // space still free.
-  let floor = LAST_BASELINE;
+  let floor = lastBaseline;
 
   // Without the wheel, the ride time is a line of its own along the bottom.
   if (!wheel && card.ride?.label) {
@@ -443,7 +452,7 @@ export function drawTimerCard(
 
   // The hero: as big as fits the space between the top rows and the rows below.
   const top = ceiling + HERO_GAP;
-  const bottom = floor < LAST_BASELINE ? floor - HERO_GAP : floor;
+  const bottom = floor < lastBaseline ? floor - HERO_GAP : floor;
   const height = bottom - top;
   const width = fitFont(ctx, 'number', card.hero, height / CAP, font, column);
   const drawn = ctx.measureText(card.hero).actualBoundingBoxAscent;

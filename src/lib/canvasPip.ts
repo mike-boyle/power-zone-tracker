@@ -8,12 +8,36 @@ import { createSignal } from 'solid-js';
  * desktop-only). So the canvas is captured as a video stream and that video
  * goes into picture-in-picture. On Android the window floats over any app,
  * YouTube full screen included, and Media Session actions become its buttons.
+ *
+ * Chrome on Android stretches the video to fill the window, whatever shape the
+ * window turns out to be, and on a real phone it wasn't the video's shape. So
+ * the canvas follows the window: `draw` must lay out for the canvas it's given.
  */
+
+/** Window shapes (width ÷ height) worth following; anything else keeps the canvas as asked. */
+const MIN_ASPECT = 1.25;
+const MAX_ASPECT = 1.9;
+
+/**
+ * The canvas height that gives a canvas `width` wide the window's shape, or
+ * null if the current height is close enough or the window's size is unusable.
+ */
+export function heightForWindow(
+  width: number,
+  height: number,
+  window: { width: number; height: number },
+): number | null {
+  const aspect = window.width / window.height;
+  if (!(aspect >= MIN_ASPECT && aspect <= MAX_ASPECT)) return null;
+  const wanted = Math.round(width / aspect);
+  // Rounding in the reported size shouldn't keep resizing the video.
+  return Math.abs(wanted - height) / height > 0.02 ? wanted : null;
+}
 
 export type PipAction = 'play' | 'pause' | 'nexttrack' | 'previoustrack';
 
 export interface CanvasPipOptions {
-  /** Canvas size in pixels; the window takes its aspect ratio. */
+  /** Canvas size in pixels. The height changes if the window is a different shape. */
   width: number;
   height: number;
   /** Paint a frame. Runs every `intervalMs`, or about once a second while the page is hidden. */
@@ -91,13 +115,14 @@ export async function openCanvasPip(options: CanvasPipOptions): Promise<void> {
   video.muted = true;
   video.playsInline = true;
   video.setAttribute('aria-hidden', 'true');
-  // Kept in the page (some browsers want that) but out of sight.
+  // Kept in the page (some browsers want that) but out of sight. It has the
+  // canvas's shape because Android may size the window from the element.
   Object.assign(video.style, {
     position: 'fixed',
-    right: '0',
-    bottom: '0',
-    width: '1px',
-    height: '1px',
+    left: '0',
+    top: '0',
+    width: '240px',
+    height: `${(240 * options.height) / options.width}px`,
     opacity: '0',
     pointerEvents: 'none',
   });
@@ -120,14 +145,27 @@ export async function openCanvasPip(options: CanvasPipOptions): Promise<void> {
   const end = () => {
     if (session?.video === video) teardown();
   };
+  let pipWindow: PictureInPictureWindow;
   try {
     await video.play();
-    await video.requestPictureInPicture();
+    pipWindow = await video.requestPictureInPicture();
   } catch (error) {
     end();
     throw error;
   }
   video.addEventListener('leavepictureinpicture', end, { once: true });
+
+  const matchWindow = () => {
+    if (session?.video !== video) return;
+    const height = heightForWindow(canvas.width, canvas.height, pipWindow);
+    if (height === null) return;
+    // Resizing clears a canvas, so repaint straight away.
+    canvas.height = height;
+    paint();
+  };
+  pipWindow.addEventListener('resize', matchWindow);
+  matchWindow();
+
   setActions(options.actions, true);
   setIsOpen(true);
 }
