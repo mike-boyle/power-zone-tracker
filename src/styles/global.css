@@ -36,6 +36,7 @@ input,
 select,
 textarea {
   font: inherit;
+  font-stretch: inherit;
   color: inherit;
 }
 
@@ -47,14 +48,19 @@ button {
 }
 
 a {
-  color: var(--color-accent);
+  color: var(--color-link);
   text-decoration: none;
 }
 
+/* Headings are the poster voice: wide, black, italic capitals. */
 h1,
 h2,
 h3 {
-  line-height: var(--leading-tight);
+  font-style: italic;
+  font-weight: var(--weight-black);
+  font-stretch: var(--stretch-wide);
+  text-transform: uppercase;
+  line-height: 1.05;
   text-wrap: balance;
 }
 
@@ -63,9 +69,8 @@ p {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-focus);
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
-  border-radius: var(--radius-sm);
 }
 
 ::selection {

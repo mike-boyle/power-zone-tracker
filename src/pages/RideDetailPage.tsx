@@ -11,6 +11,7 @@ import { Card, SectionTitle } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { Meta, TypeBadge } from '../ui/Badges';
 import { RideProfile } from '../components/RideProfile';
+import { RideWheel } from '../components/RideWheel';
 import { TimeInZones } from '../components/TimeInZones';
 import { IntervalList } from '../components/IntervalList';
 import { StartRideButton } from '../components/StartRideButton';
@@ -38,6 +39,11 @@ function Detail(props: { ride: Ride; week?: number | undefined; index?: number |
     const ref = planRef();
     return ref && state.plan ? plannedStatus(state.plan, ref.week, ref.index) : undefined;
   };
+  /** The plan slot, if its ride can still be swapped. */
+  const swappable = () => {
+    const done = status() === 'done' || status() === 'partial';
+    return canSwap(props.ride) && !done ? planRef() : undefined;
+  };
   const swappedFrom = () => {
     const ref = planRef();
     const original = ref && state.plan?.weeks[ref.week - 1]?.rides[ref.index]?.originalRideId;
@@ -56,25 +62,34 @@ function Detail(props: { ride: Ride; week?: number | undefined; index?: number |
       title={props.ride.name}
       subtitle={subtitle()}
       back={planRef() ? '/plan' : '/library'}
+      hero={
+        <RideWheel segments={props.ride.segments} class={styles.wheel} label="">
+          <span class={styles.wheelMinutes}>{props.ride.minutes}</span>
+          <span class={styles.wheelMeta}>min · TSS {props.ride.tss}</span>
+        </RideWheel>
+      }
       footer={
-        <>
-          <StartRideButton
-            rideId={props.ride.id}
-            planRef={planRef()}
-            label={status() === 'done' || status() === 'partial' ? 'Ride it again' : 'Ride this'}
-          />
+        <div class={styles.actions}>
+          <Show when={swappable()}>
+            {(ref) => (
+              <Button class={styles.round} href={href(swapHref(ref().week, ref().index))}>
+                Swap
+              </Button>
+            )}
+          </Show>
+          <div class={styles.start}>
+            <StartRideButton
+              rideId={props.ride.id}
+              planRef={planRef()}
+              label={status() === 'done' || status() === 'partial' ? 'Ride it again' : 'Ride this'}
+            />
+          </div>
           <Show when={planRef()}>
             {(ref) => (
-              <div class={styles.secondary}>
-                <Show when={canSwap(props.ride) && status() !== 'done' && status() !== 'partial'}>
-                  <Button variant="ghost" block href={href(swapHref(ref().week, ref().index))}>
-                    Swap
-                  </Button>
-                </Show>
+              <>
                 <Show when={status() === 'next' || status() === 'todo'}>
                   <Button
-                    variant="ghost"
-                    block
+                    class={styles.round}
                     onClick={() => setSkipped(ref().week, ref().index, true)}
                   >
                     Skip
@@ -82,23 +97,20 @@ function Detail(props: { ride: Ride; week?: number | undefined; index?: number |
                 </Show>
                 <Show when={status() === 'skipped'}>
                   <Button
-                    variant="ghost"
-                    block
+                    class={styles.round}
                     onClick={() => setSkipped(ref().week, ref().index, false)}
                   >
                     Un-skip
                   </Button>
                 </Show>
-              </div>
+              </>
             )}
           </Show>
-        </>
+        </div>
       }
     >
       <div class={styles.meta}>
         <TypeBadge type={props.ride.type} long />
-        <Meta label="min" value={props.ride.minutes} />
-        <Meta label="TSS" value={props.ride.tss} />
         <Meta label="IF" value={intensityFactor(props.ride.segments).toFixed(2)} />
       </div>
 

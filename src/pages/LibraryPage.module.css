@@ -21,20 +21,19 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1-5);
-  min-height: 36px;
+  min-height: 38px;
   padding: 0 var(--space-3);
   border-radius: var(--radius-pill);
-  border: 1px solid var(--color-border-strong);
-  background: var(--color-surface);
+  border: 2px solid var(--color-border-strong);
   font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--color-text-muted);
+  font-style: italic;
+  font-weight: var(--weight-black);
 }
 
 .chipOn {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--color-accent);
+  border-color: var(--color-ink);
+  color: var(--color-on-accent);
 }
 
 .chipDot {

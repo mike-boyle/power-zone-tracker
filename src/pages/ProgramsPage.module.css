@@ -16,11 +16,13 @@
 
 .current {
   font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
+  font-style: italic;
+  font-weight: var(--weight-black);
+  text-transform: uppercase;
   padding: var(--space-0-5) var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .tagline {

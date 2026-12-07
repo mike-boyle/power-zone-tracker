@@ -1,4 +1,8 @@
 import { render } from 'solid-js/web';
+// Bundled with the app (not fetched from a font service) so it works offline.
+// The `wdth` files carry both the weight and width axes.
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/archivo/wdth-italic.css';
 import './styles/tokens.css';
 import './styles/global.css';
 import { App } from './App';

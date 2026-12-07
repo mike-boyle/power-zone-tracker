@@ -3,6 +3,6 @@
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 9;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-2);
 }

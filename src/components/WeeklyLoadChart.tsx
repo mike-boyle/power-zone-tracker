@@ -15,14 +15,10 @@ export interface WeekBar {
  * One bar per week, height = planned TSS. Ridden TSS fills the bar from the
  * bottom. Shows the 4-week block shape at a glance.
  */
-export function WeeklyLoadChart(props: {
-  weeks: readonly WeekBar[];
-  current?: number;
-  compact?: boolean;
-}) {
+export function WeeklyLoadChart(props: { weeks: readonly WeekBar[]; current?: number }) {
   const max = createMemo(() => Math.max(1, ...props.weeks.map((w) => w.planned)));
   return (
-    <div class={cx(styles.chart, props.compact && styles.compact)}>
+    <div class={styles.chart}>
       <ol class={styles.bars} aria-label="Planned training stress by week">
         <For each={props.weeks}>
           {(week) => {

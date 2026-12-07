@@ -1,9 +1,8 @@
+/* A flat block of tint. No borders or shadows: the heavy rules do the dividing. */
 .card {
   display: block;
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-1);
   color: inherit;
 }
 
@@ -13,29 +12,28 @@
 
 .link {
   text-decoration: none;
-  transition: border-color var(--duration-fast) var(--ease-standard);
 }
 
-.link:hover {
-  border-color: var(--color-border-strong);
-}
-
+.link:hover,
 .link:active {
   background: var(--color-surface-sunken);
 }
 
 .sectionTitle {
   display: flex;
-  align-items: baseline;
+  align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-3);
-  margin: var(--space-6) 0 var(--space-2);
+  margin: var(--space-5) 0 0;
+  padding-bottom: var(--space-1);
+  border-bottom: var(--stroke) solid var(--color-rule);
 }
 
 .sectionTitle h2 {
+  font-size: var(--text-md);
+}
+
+.sectionTitle > :not(h2) {
   font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-weight: var(--weight-bold);
 }

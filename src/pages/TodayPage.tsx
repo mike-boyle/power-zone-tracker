@@ -2,6 +2,7 @@ import { For, Show, createMemo } from 'solid-js';
 import { FTP_TEST_RIDE_ID, getRide } from '../domain/library';
 import { plannedTss } from '../domain/plan';
 import { PROGRAMS, WEEK_KIND_LABEL, getProgram } from '../domain/programs';
+import type { Ride } from '../domain/ride';
 import { formatClock } from '../domain/format';
 import {
   currentWeek,
@@ -10,32 +11,64 @@ import {
   plannedStatus,
   setSkipped,
   state,
-  weekRiddenTss,
+  type PlannedStatus,
 } from '../state/store';
 import type { ActivePlan } from '../state/types';
 import { href, rideHref, swapHref } from '../router';
 import { canSwap } from '../domain/swap';
+import { cx } from '../lib/cx';
 import { FtpSuggestionCard } from '../components/FtpSuggestionCard';
 import { FitnessSummaryCard } from '../components/FitnessSummaryCard';
 import { Page } from '../ui/Page';
 import { Card, SectionTitle } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { FtpForm } from '../components/FtpForm';
-import { RideCard } from '../components/RideCard';
-import { PlanRideRow } from '../components/PlanRideRow';
+import { RideWheel } from '../components/RideWheel';
 import { StartRideButton } from '../components/StartRideButton';
-import { WeeklyLoadChart } from '../components/WeeklyLoadChart';
 import styles from './TodayPage.module.css';
 
+/** The next planned ride, with its place in the plan. */
+function upNext(plan: ActivePlan) {
+  const next = nextPlanned(plan);
+  const ride = next ? getRide(next.planned.rideId) : undefined;
+  if (!next || !ride) return null;
+  const before = plan.weeks.slice(0, next.week - 1).reduce((sum, w) => sum + w.rides.length, 0);
+  return {
+    ...next,
+    ride,
+    /** 1-based position among all the plan's rides. */
+    stage: before + next.index + 1,
+    inWeek: plan.weeks[next.week - 1]?.rides.length ?? 0,
+  };
+}
+
 export function TodayPage() {
-  const today = new Date().toLocaleDateString(undefined, {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-  });
+  const next = createMemo(() => (state.plan ? upNext(state.plan) : null));
 
   return (
-    <Page title="Today" subtitle={today}>
+    <Page title="Today" header={<TodayHeader next={next()} />}>
+      <Show when={next()}>
+        {(n) => (
+          <div class={styles.start}>
+            <Show when={canSwap(n().ride)}>
+              <Button class={styles.round} href={href(swapHref(n().week, n().index))}>
+                Swap
+              </Button>
+            </Show>
+            <div class={styles.startMain}>
+              <StartRideButton
+                rideId={n().ride.id}
+                planRef={{ planId: state.plan!.id, week: n().week, index: n().index }}
+                label="Start ride"
+              />
+            </div>
+            <Button class={styles.round} onClick={() => setSkipped(n().week, n().index, true)}>
+              Skip
+            </Button>
+          </div>
+        )}
+      </Show>
+
       <Show when={state.settings.ftp === null}>
         <Card>
           <div class={styles.stack}>
@@ -53,14 +86,88 @@ export function TodayPage() {
       </Show>
 
       <FtpSuggestionCard />
-      <FitnessSummaryCard />
 
       <Show when={state.plan} fallback={<NoPlan />}>
-        {(plan) => <PlanToday plan={plan()} />}
+        {(plan) => (
+          <>
+            <Show when={!next()}>
+              <Card>
+                <div class={styles.stack}>
+                  <p class={styles.muted}>
+                    Every ride in {getProgram(plan().programId)?.name} is done or skipped. Great
+                    work. Pick your next program when you're ready.
+                  </p>
+                  <Button href={href('/programs')} variant="primary" size="lg" block>
+                    Choose next program
+                  </Button>
+                </div>
+              </Card>
+            </Show>
+            <ThisWeek plan={plan()} />
+          </>
+        )}
       </Show>
+
+      <FitnessSummaryCard />
 
       <RecentRides />
     </Page>
+  );
+}
+
+/** Today's date and FTP, then the next ride as a stage with its wheel. */
+function TodayHeader(props: { next: ReturnType<typeof upNext> }) {
+  const today = new Date().toLocaleDateString(undefined, {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+  });
+  const program = () => (state.plan ? getProgram(state.plan.programId) : undefined);
+
+  return (
+    <div class={styles.header}>
+      <div class={styles.dateRow}>
+        <span>{today}</span>
+        <Show when={state.settings.ftp}>
+          {(ftp) => (
+            <a class={styles.ftp} href={href('/you')}>
+              FTP {ftp()} W
+            </a>
+          )}
+        </Show>
+      </div>
+      <Show
+        when={props.next}
+        fallback={
+          <h1 class={styles.headline}>{state.plan ? 'Program complete' : 'Ready to ride?'}</h1>
+        }
+      >
+        {(n) => {
+          const detail = () => href(rideHref(n().ride.id, n().week, n().index));
+          return (
+            <>
+              <div class={styles.stageRow}>
+                <p class={styles.bib}>Stage {n().stage}</p>
+                <p class={styles.stageMeta}>
+                  of {state.plan ? planCounts(state.plan).total : 0} · {program()?.name}
+                  <br />
+                  Week {n().week}, ride {n().index + 1} of {n().inWeek}
+                </p>
+              </div>
+              <h1 class={styles.headline}>
+                <a href={detail()}>{n().ride.name}</a>
+              </h1>
+              <a class={styles.wheelLink} href={detail()} aria-label="Ride details">
+                <RideWheel segments={n().ride.segments}>
+                  <span class={styles.wheelMinutes}>{n().ride.minutes}</span>
+                  <span class={styles.wheelMeta}>min · TSS {n().ride.tss}</span>
+                </RideWheel>
+              </a>
+            </>
+          );
+        }}
+      </Show>
+    </div>
   );
 }
 
@@ -102,124 +209,71 @@ function NoPlan() {
   );
 }
 
-function PlanToday(props: { plan: ActivePlan }) {
-  const program = () => getProgram(props.plan.programId);
-  const next = createMemo(() => nextPlanned(props.plan));
+const WHEEL_NOTE: Partial<Record<PlannedStatus, string>> = {
+  done: 'Done ✓',
+  partial: 'Part done',
+  skipped: 'Skipped',
+  next: 'Next',
+};
+
+/** Each ride of the current week as its own small wheel. */
+function ThisWeek(props: { plan: ActivePlan }) {
+  const week = () => props.plan.weeks[currentWeek(props.plan) - 1];
   const counts = () => planCounts(props.plan);
-  const weekNumber = () => currentWeek(props.plan);
-  const week = () => props.plan.weeks[weekNumber() - 1];
-  const nextRide = () => {
-    const n = next();
-    return n ? getRide(n.planned.rideId) : undefined;
-  };
-  const bars = () =>
-    props.plan.weeks.map((w) => ({
-      number: w.number,
-      kind: w.kind,
-      planned: plannedTss(w),
-      ridden: weekRiddenTss(props.plan, w.number),
-    }));
 
   return (
-    <>
-      <Card href={href('/plan')} aria-label="Open plan">
-        <div class={styles.stack}>
-          <div class={styles.planHead}>
-            <div>
-              <p class={styles.eyebrow}>{program()?.name}</p>
-              <h2 class={styles.cardTitle}>
-                Week {weekNumber()} of {props.plan.weeks.length}
-                <Show when={week()}>
-                  {(w) => <span class={styles.kind}> · {WEEK_KIND_LABEL[w().kind]}</span>}
+    <Show when={week()}>
+      {(w) => (
+        <>
+          <SectionTitle
+            action={
+              <a class={styles.planLink} href={href('/plan')}>
+                {counts().done} of {counts().total} done ›
+              </a>
+            }
+          >
+            Week {w().number} · {WEEK_KIND_LABEL[w().kind]}
+          </SectionTitle>
+          <ul class={styles.wheels}>
+            <For each={w().rides}>
+              {(planned, index) => (
+                <Show when={getRide(planned.rideId)}>
+                  {(ride) => (
+                    <WeekWheel
+                      ride={ride()}
+                      href={href(rideHref(ride().id, w().number, index()))}
+                      status={plannedStatus(props.plan, w().number, index())}
+                    />
+                  )}
                 </Show>
-              </h2>
-            </div>
-            <span class={styles.count}>
-              {counts().done}/{counts().total}
-              <span class={styles.countLabel}>rides</span>
-            </span>
-          </div>
-          <WeeklyLoadChart weeks={bars()} current={weekNumber()} compact />
-        </div>
-      </Card>
+              )}
+            </For>
+          </ul>
+          <p class={styles.muted}>{plannedTss(w())} TSS planned this week.</p>
+        </>
+      )}
+    </Show>
+  );
+}
 
-      <Show
-        when={next() && nextRide()}
-        fallback={
-          <Card>
-            <div class={styles.stack}>
-              <h2 class={styles.cardTitle}>Program complete</h2>
-              <p class={styles.muted}>
-                Every ride in {program()?.name} is done or skipped. Great work. Pick your next
-                program when you're ready.
-              </p>
-              <Button href={href('/programs')} variant="primary" size="lg" block>
-                Choose next program
-              </Button>
-            </div>
-          </Card>
-        }
-      >
-        {(ride) => {
-          const n = () => next()!;
-          const ref = () => ({ planId: props.plan.id, week: n().week, index: n().index });
-          const eyebrow = () =>
-            `Week ${n().week} · Ride ${n().index + 1} of ${props.plan.weeks[n().week - 1]?.rides.length}`;
-          return (
-            <>
-              <SectionTitle>Up next</SectionTitle>
-              <RideCard
-                ride={ride()}
-                href={href(rideHref(ride().id, n().week, n().index))}
-                eyebrow={eyebrow()}
-              />
-              <div class={styles.actions}>
-                <StartRideButton rideId={ride().id} planRef={ref()} label="Start ride" />
-                <div class={styles.secondary}>
-                  <Show when={canSwap(ride())}>
-                    <Button variant="ghost" block href={href(swapHref(n().week, n().index))}>
-                      Swap
-                    </Button>
-                  </Show>
-                  <Button
-                    variant="ghost"
-                    block
-                    onClick={() => setSkipped(n().week, n().index, true)}
-                  >
-                    Skip
-                  </Button>
-                </div>
-              </div>
-            </>
-          );
-        }}
-      </Show>
-
-      <Show when={week()}>
-        {(w) => (
-          <>
-            <SectionTitle action={<span class={styles.muted}>{plannedTss(w())} TSS</span>}>
-              This week
-            </SectionTitle>
-            <Card>
-              <For each={w().rides}>
-                {(planned, index) => (
-                  <Show when={getRide(planned.rideId)}>
-                    {(ride) => (
-                      <PlanRideRow
-                        ride={ride()}
-                        href={href(rideHref(ride().id, w().number, index()))}
-                        status={plannedStatus(props.plan, w().number, index())}
-                      />
-                    )}
-                  </Show>
-                )}
-              </For>
-            </Card>
-          </>
+function WeekWheel(props: { ride: Ride; href: string; status: PlannedStatus }) {
+  const note = () => WHEEL_NOTE[props.status] ?? `${props.ride.minutes} min`;
+  const finished = () => props.status !== 'todo' && props.status !== 'next';
+  return (
+    <li>
+      <a
+        class={cx(
+          styles.weekRide,
+          finished() && styles.finished,
+          props.status === 'next' && styles.nextRide,
         )}
-      </Show>
-    </>
+        href={props.href}
+      >
+        <RideWheel segments={props.ride.segments} variant="mini" class={styles.mini} label="" />
+        <span class={styles.note}>{note()}</span>
+        <span class={styles.rideName}>{props.ride.name}</span>
+      </a>
+    </li>
   );
 }
 

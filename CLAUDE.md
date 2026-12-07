@@ -42,9 +42,13 @@ public, which is fine because the app holds no secrets (user data is on-device o
   camelCase (`.statusDone`), never hyphenated, or the lookup is `undefined`.
 - **Design tokens** in `src/styles/tokens.css`, two layers:
   primitives (`--p-*`, raw palette) and semantic tokens (`--color-*`, `--zone-N`,
-  `--zone-N-ink`, `--type-*`, spacing, type scale, radii, motion). Components use
-  semantic tokens only, never `--p-*` or hard-coded colours. Light/dark follow the
-  system via `prefers-color-scheme`; a theme only remaps semantic tokens.
+  `--zone-N-ink`, `--zone-N-fade`, `--wheel-*`, `--type-*`, spacing, type scale, radii,
+  motion). Components use semantic tokens only, never `--p-*` or hard-coded colours.
+  Light/dark follow the system via `prefers-color-scheme`; a theme only remaps semantic
+  tokens.
+- **Archivo** (`@fontsource-variable/archivo`, weight and width axes, OFL) is bundled so
+  the app works offline. The owner approved that download on 2026-12-07; ask before
+  adding another.
 - **No router library**: `src/router.ts` is a small hash router (hash URLs work on any
   static host and sub-path with no rewrites).
 - **State** is a Solid store persisted to `localStorage` (`src/state/store.ts`). Every
@@ -52,7 +56,40 @@ public, which is fine because the app holds no secrets (user data is on-device o
   changes, bump it and migrate in `normalize()` in `src/state/storage.ts`.
 - **PWA**: hand-written `public/sw.js` (network-first for the page, cache-first for
   hashed assets) and `public/manifest.webmanifest`. Icons are generated PNGs; the SVG
-  source is `public/icon.svg`.
+  source is `public/icon.svg` (zones 1–6 round a wheel). Bump the cache name in `sw.js`
+  when a file with a fixed name, like an icon, changes.
+
+## Design
+
+The owner chose this look on 2026-12-07 from mocked-up directions: "Race Dial", a race
+poster crossed with a ride dial. They asked for it because the old one felt generic, and
+they particularly like the dials, the personality and the orange.
+
+- **Signature orange** (`--color-accent`): every page header (`ui/Page.tsx`, with a
+  striped band under it), primary buttons, the active tab. It is also Zone 5's colour;
+  that's accepted because zones are always named. Orange as _text_ is `--color-link`
+  (the fill colour doesn't have the contrast).
+- The header remaps text, rule and surface tokens to ink, so anything placed on it
+  reads in both themes. Don't put a `Dialog` trigger inside it (the dialog would
+  inherit those tokens).
+- **Type has three voices**: headings and buttons are wide black italic capitals
+  (`--stretch-wide`; `h1`–`h3` get this globally), big numbers are narrow black italic
+  (`--stretch-narrow`), everything else is normal width. Buttons wrap long labels,
+  because wide capitals easily push a phone screen sideways.
+- **Shape**: flat tinted blocks with no borders or shadows, 3px rules (`--stroke`) under
+  section titles, pill and round buttons, white slightly-rotated "race tags" for the
+  stage number, heart rate, cues and Paused.
+- **The ride wheel** is the identity: a ride round a circle, clockwise from 12, sweep =
+  duration, reach and colour = zone. Geometry is in `domain/wheel.ts` (shared by the SVG
+  `components/RideWheel.tsx` and the floating timer's canvas); variants are `hub` (the
+  player: countdown inside, interval progress ring, heart rate wrapped round the band),
+  `solid` and `mini`. Its tyre is `--wheel-tire` on colour and `--wheel-tire-page` on
+  the page. The linear `RideProfile` stays where reading time left-to-right helps (ride
+  detail, summary).
+- **Player**: the whole screen is the zone colour (faded toward `--zone-N-fade` when not
+  running), and so is the phone's status bar (`lib/themeColor.ts`).
+- **Today** is the next ride as a numbered "stage" with its wheel, then the week as
+  small wheels. The weekly load chart lives on Plan only.
 
 ## Layout
 
@@ -65,10 +102,11 @@ src/
     library.ts     The ride library (recipes → rides)
     programs.ts    Program definitions (block shape, ride mix per days/week)
     plan.ts        Plan generator
+    wheel.ts       Ride wheel geometry
   state/         Store, persistence, ride clock
-  lib/           Browser helpers: wake lock, audio/voice cues, cx()
+  lib/           Browser helpers: wake lock, audio/voice cues, status bar colour, cx()
   ui/            Generic primitives (Button, Card, Dialog, Page, controls, badges)
-  components/    App-specific pieces (RideProfile graph, IntervalList, charts…)
+  components/    App-specific pieces (RideWheel, RideProfile, IntervalList, charts…)
   pages/         One file per screen; App.tsx switches on the route
 ```
 
@@ -144,21 +182,26 @@ src/
   by `normalizeTimerLayout` in `normalize()`). The zone, its watts and the interval
   countdown are always shown; the layout picks which of the two numbers is the big one
   and switches the rest on or off: interval bar, what's next and cues, heart rate, ride
-  time (left or elapsed) and a ride progress bar. Switches with one live example were
-  chosen over fixed presets. `timerCard()` turns the layout into what's on the card
-  (`hero`, `aside`, and null or empty for anything switched off); `drawTimerCard()`
-  places the rows from the bottom edge up and gives the hero whatever height is left,
-  so fewer rows means a bigger number. Statuses the rider needs (paused, press play,
-  the FTP test's kJ reminder, ride complete) show even with "what's next" off. The
-  settings screen is `#/you/floating-timer` (`FloatingTimerPage`, linked from You →
-  During rides); `FloatingTimerPreview` draws its example with the same code as the
-  real window, and the open window re-reads the layout every frame. To add a field:
+  time (left or elapsed) and the ride wheel (saved as `rideBar`, its name from when it
+  was a bar). Switches with one live example were chosen over fixed presets.
+  `timerCard()` turns the layout into what's on the card (`hero`, `aside`, and null or
+  empty for anything switched off); `drawTimerCard()` places the rows from the bottom
+  edge up and gives the hero whatever height is left, so fewer rows means a bigger
+  number. With the wheel on, the numbers take a column beside it and the ride time goes
+  inside it (the owner preferred a big number beside the wheel over a countdown inside
+  it); with it off they get the full width. Canvas takes the font's width only as
+  keywords (`ctx.fontStretch`). Statuses the rider needs (paused, press play, the FTP
+  test's kJ reminder, ride complete) show even with "what's next" off. The settings
+  screen is `#/you/floating-timer` (`FloatingTimerPage`, linked from You → During
+  rides); `FloatingTimerPreview` draws its example with the same code as the real
+  window, and the open window re-reads the layout every frame. To add a field:
   `TimerLayout` and its default, `normalizeTimerLayout`, `timerCard`, `drawTimerCard`,
   and a control on the page.
 - **Charts** follow the dataviz skill: one y-axis per panel (form gets its own panel),
   2px lines, hairline grid, crosshair readout plus keyboard and a table view. Series
   colours are `--chart-1..3` in `tokens.css`, validated with the skill's palette
-  validator against this app's light and dark card surfaces. Re-run it if they change.
+  validator against this app's light and dark card surfaces (`--color-surface`). Re-run
+  it if either changes.
 - **Google Fit sync isn't possible from a web app**: the Fit APIs are shut down at the
   end of 2026, and Health Connect is Android-app only. The cloud Google Health API can
   write workouts but needs an owner-created Google Cloud project and OAuth client.

@@ -5,8 +5,8 @@
 
 .bar {
   display: flex;
-  height: 12px;
-  border-radius: var(--radius-pill);
+  height: 14px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
   background: var(--color-track);
 }

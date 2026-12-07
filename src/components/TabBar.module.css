@@ -6,34 +6,34 @@
   z-index: var(--z-tabbar);
   display: grid;
   grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  gap: var(--space-0-5);
   height: calc(var(--tabbar-height) + var(--safe-bottom));
-  padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
-  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
-  backdrop-filter: saturate(1.4) blur(16px);
-  -webkit-backdrop-filter: saturate(1.4) blur(16px);
-  border-top: 1px solid var(--color-border);
+  padding: 0 calc(var(--safe-right) + var(--space-1-5)) var(--safe-bottom)
+    calc(var(--safe-left) + var(--space-1-5));
+  background: var(--color-bg);
+  border-top: var(--stroke) solid var(--color-border-strong);
 }
 
 .tab {
   display: grid;
   place-items: center;
-  align-content: center;
-  gap: var(--space-0-5);
-  color: var(--color-text-subtle);
+  height: 44px;
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
   text-decoration: none;
   font-size: var(--text-2xs);
-  font-weight: var(--weight-semibold);
+  font-style: italic;
+  font-weight: var(--weight-black);
+  text-transform: uppercase;
 }
 
-.on {
-  color: var(--color-text);
+.tab:active {
+  background: var(--color-surface);
 }
 
-.icon svg {
-  width: 24px;
-  height: 24px;
-}
-
-.label {
-  letter-spacing: 0.02em;
+.on,
+.on:active {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }

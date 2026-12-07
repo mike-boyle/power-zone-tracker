@@ -18,7 +18,10 @@ export interface TimerLayout {
   heartRate: boolean;
   /** Time for the whole ride: what's left, or how far in. */
   rideTime: RideTimeDisplay;
-  /** Progress bar for the whole ride. */
+  /**
+   * Where you are in the whole ride, drawn as the ride wheel. (It was a bar
+   * first; the saved key kept its name.)
+   */
   rideBar: boolean;
 }
 

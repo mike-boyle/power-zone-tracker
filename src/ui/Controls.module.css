@@ -4,23 +4,22 @@
   grid-auto-flow: column;
   gap: var(--space-1);
   padding: var(--space-1);
-  background: var(--color-surface-sunken);
-  border: 1px solid var(--color-border);
+  border: var(--stroke) solid var(--color-rule);
   border-radius: var(--radius-pill);
 }
 
 .segment {
   min-height: 40px;
   border-radius: var(--radius-pill);
-  font-weight: var(--weight-semibold);
-  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-style: italic;
+  font-weight: var(--weight-black);
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
 .segmentOn {
-  background: var(--color-surface-raised);
-  color: var(--color-text);
-  box-shadow: var(--shadow-1);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .toggleRow {
@@ -38,7 +37,7 @@
 }
 
 .toggleLabel {
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-bold);
 }
 
 .toggleDescription {
@@ -66,16 +65,17 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: var(--p-gray-0);
+  background: var(--color-paper);
   box-shadow: var(--shadow-1);
   transition: transform var(--duration-base) var(--ease-standard);
 }
 
 .switch:checked {
-  background: var(--color-success);
+  background: var(--color-accent);
 }
 
 .switch:checked::after {
+  background: var(--color-ink);
   transform: translateX(20px);
 }
 
@@ -86,7 +86,7 @@
 
 .fieldLabel {
   font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
   color: var(--color-text-muted);
 }
 
@@ -101,14 +101,13 @@
   gap: var(--space-2);
   min-height: 52px;
   padding: 0 var(--space-4);
-  background: var(--color-surface-sunken);
-  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg);
+  border: var(--stroke) solid var(--color-rule);
   border-radius: var(--radius-md);
 }
 
 .numberWrap:focus-within {
   border-color: var(--color-focus);
-  box-shadow: 0 0 0 3px var(--color-accent-soft);
 }
 
 .number {
@@ -117,7 +116,7 @@
   border: none;
   background: transparent;
   font-size: var(--text-xl);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-heavy);
   font-variant-numeric: tabular-nums;
   outline: none;
   -moz-appearance: textfield;

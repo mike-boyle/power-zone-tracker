@@ -13,8 +13,9 @@ import {
 import styles from './FloatingTimerPreview.module.css';
 
 /** A made-up moment to show: 18:20 into a 45-minute ride, part-way through a threshold effort. */
+const SAMPLE_RIDE = withTimes(parseIntervals('2@10 4x[4@5 1@1] 3@6 1@5'));
 const SAMPLE_STATUS = rideStatus(
-  withTimes(parseIntervals('2@10 4x[4@5 1@1] 3@6 1@5')),
+  SAMPLE_RIDE,
   { startedAt: '2026-01-01T00:00:00Z', accumulatedMs: (18 * 60 + 20) * 1000, runningSince: 0 },
   0,
 );
@@ -38,12 +39,17 @@ export function FloatingTimerPreview(props: {
   scheme.addEventListener('change', onScheme);
   onCleanup(() => scheme.removeEventListener('change', onScheme));
 
+  // A canvas doesn't repaint itself when a web font arrives, so do it once it has.
+  const [fontsReady, setFontsReady] = createSignal(false);
+  void document.fonts.ready.then(() => setFontsReady(true));
+
   const card = createMemo(() => timerCard(SAMPLE_STATUS, props.ftp, SAMPLE_BPM, props.layout));
 
   createEffect(() => {
     dark();
+    fontsReady();
     const ctx = canvas?.getContext('2d');
-    if (ctx) drawTimerCard(ctx, card(), readCardPalette());
+    if (ctx) drawTimerCard(ctx, card(), readCardPalette(), SAMPLE_RIDE);
   });
 
   const description = () => {
@@ -55,7 +61,7 @@ export function FloatingTimerPreview(props: {
       c.footer,
       c.heartRate === null ? '' : `${c.heartRate} beats per minute`,
       c.ride?.label,
-      c.ride && c.ride.progress !== null ? 'ride progress bar' : '',
+      c.ride && c.ride.progress !== null ? 'ride wheel' : '',
     ];
     return `Example floating timer: ${parts.filter(Boolean).join(', ')}`;
   };

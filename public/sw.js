@@ -2,7 +2,8 @@
 // picked up on the next load; built assets have hashed names, so they're served
 // cache-first and fetched once.
 
-const CACHE = 'power-zone-tracker-v1';
+// Bump when a file with a fixed name changes (the icon), so it isn't served stale.
+const CACHE = 'power-zone-tracker-v2';
 const SHELL = ['./', './manifest.webmanifest', './icon.svg'];
 const MAX_ENTRIES = 60;
 

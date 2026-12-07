@@ -2,7 +2,7 @@ import { Show, type JSX } from 'solid-js';
 import type { Ride } from '../domain/ride';
 import { TypeBadge } from '../ui/Badges';
 import { cx } from '../lib/cx';
-import { RideProfile } from './RideProfile';
+import { RideWheel } from './RideWheel';
 import styles from './RideCard.module.css';
 
 export type RideStatus = 'done' | 'skipped' | 'next' | 'partial';
@@ -43,24 +43,25 @@ function CardBody(props: {
 }) {
   return (
     <>
-      <div class={styles.top}>
-        <TypeBadge type={props.ride.type} />
-        <Show when={props.eyebrow}>
-          <span class={styles.eyebrow}>{props.eyebrow}</span>
-        </Show>
-        <span class={styles.spacer} />
-        <Show when={props.status}>{(status) => <StatusTag status={status()} />}</Show>
-      </div>
-      <div class={styles.titleRow}>
+      <RideWheel segments={props.ride.segments} variant="mini" class={styles.wheel} label="">
+        <span class={styles.wheelMinutes}>{props.ride.minutes}</span>
+      </RideWheel>
+      <div class={styles.body}>
+        <div class={styles.top}>
+          <TypeBadge type={props.ride.type} />
+          <Show when={props.eyebrow}>
+            <span class={styles.eyebrow}>{props.eyebrow}</span>
+          </Show>
+          <span class={styles.spacer} />
+          <Show when={props.status}>{(status) => <StatusTag status={status()} />}</Show>
+        </div>
         <h3 class={styles.name}>{props.ride.name}</h3>
-        <span class={styles.minutes}>{props.ride.minutes} min</span>
-      </div>
-      <RideProfile segments={props.ride.segments} class={styles.profile} />
-      <div class={styles.meta}>
-        <span>
-          TSS <strong>{props.ride.tss}</strong>
-        </span>
-        {props.aside}
+        <div class={styles.meta}>
+          <span>
+            <strong>{props.ride.minutes}</strong> min · TSS <strong>{props.ride.tss}</strong>
+          </span>
+          {props.aside}
+        </div>
       </div>
     </>
   );

@@ -11,8 +11,10 @@
 
 .stats dd {
   margin: 0;
-  font-size: var(--text-2xl);
-  font-weight: var(--weight-bold);
+  font-size: var(--text-3xl);
+  font-style: italic;
+  font-weight: var(--weight-black);
+  font-stretch: var(--stretch-narrow);
   font-variant-numeric: tabular-nums;
 }
 
@@ -74,7 +76,7 @@
 }
 
 .formTitle {
-  font-size: var(--text-lg);
+  font-size: var(--text-md);
 }
 
 .kjRow {
@@ -101,6 +103,7 @@
 
 .resultValue {
   font-size: var(--text-3xl);
-  font-weight: var(--weight-heavy);
+  font-style: italic;
+  font-weight: var(--weight-black);
   font-variant-numeric: tabular-nums;
 }

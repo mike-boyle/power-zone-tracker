@@ -1,14 +1,14 @@
 .card {
+  --tire: var(--wheel-tire-page);
   display: grid;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4) var(--space-4);
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-1);
   color: inherit;
   text-decoration: none;
-  transition: border-color var(--duration-fast) var(--ease-standard);
 }
 
 .button {
@@ -17,52 +17,52 @@
   font: inherit;
 }
 
-.card:hover {
-  border-color: var(--color-border-strong);
-}
-
+.card:hover,
 .card:active {
   background: var(--color-surface-sunken);
+}
+
+.wheel {
+  width: 84px;
+}
+
+.wheelMinutes {
+  font-size: 24cqw;
+  font-style: italic;
+  font-weight: var(--weight-black);
+  font-stretch: var(--stretch-narrow);
+  line-height: 1;
+}
+
+.body {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
 }
 
 .top {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-2);
-  min-height: 24px;
+  min-height: 22px;
 }
 
 .eyebrow {
   font-size: var(--text-xs);
   color: var(--color-text-muted);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-bold);
 }
 
 .spacer {
   flex: 1;
 }
 
-.titleRow {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
 .name {
-  font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
-}
-
-.minutes {
-  flex: none;
-  color: var(--color-text-muted);
-  font-weight: var(--weight-semibold);
-  font-variant-numeric: tabular-nums;
-}
-
-.profile svg {
-  height: 40px;
+  font-size: var(--text-md);
+  font-stretch: 105%;
+  line-height: 1.15;
+  overflow-wrap: break-word;
 }
 
 .meta {
@@ -85,15 +85,17 @@
 }
 
 .next {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 1px var(--color-primary);
+  box-shadow: inset 0 0 0 var(--stroke) var(--color-accent);
 }
 
 .status {
   font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-  padding: var(--space-0-5) var(--space-2);
-  border-radius: var(--radius-pill);
+  font-style: italic;
+  font-weight: var(--weight-black);
+  text-transform: uppercase;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  line-height: 1.7;
 }
 
 .statusDone {
@@ -112,6 +114,6 @@
 }
 
 .statusNext {
-  color: var(--color-on-primary);
-  background: var(--color-primary);
+  color: var(--color-on-accent);
+  background: var(--color-accent);
 }

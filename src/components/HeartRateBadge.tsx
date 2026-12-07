@@ -30,7 +30,7 @@ export function HeartRateBadge(props: { class?: string }) {
             onClick={() => void connectHeartRate()}
           >
             <HeartIcon class={styles.icon} />
-            Connect HR
+            <span class={styles.connectText}>Connect HR</span>
           </button>
         </Match>
         <Match when={heartRate.status() === 'connected'}>

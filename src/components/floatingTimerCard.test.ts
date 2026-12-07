@@ -81,8 +81,11 @@ describe('timerCard', () => {
       aside: '',
       hero: '24:00',
       footer: 'Open the app to save it',
-      ride: null,
+      // The wheel, all the way round.
+      ride: { label: '', progress: 1 },
     });
+    const noWheel = layout({ rideBar: false });
+    expect(timerCard(at(5000), 250, null, noWheel).ride).toBeNull();
   });
 
   it('shows the time ridden once the ride is saved', () => {
@@ -113,7 +116,7 @@ describe('timerCard layout', () => {
     expect(card.ride?.label).toBe('1:15 / 24:00');
   });
 
-  it('keeps the ride bar without a time, and the time without a bar', () => {
+  it('keeps the ride wheel without a time, and the time without a wheel', () => {
     expect(timerCard(at(720), 250, null, layout({ rideTime: 'off' })).ride).toEqual({
       label: '',
       progress: 0.5,

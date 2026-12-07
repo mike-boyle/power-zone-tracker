@@ -39,10 +39,11 @@ import { goBack, href, navigate } from '../router';
 import { keepScreenOn, releaseScreen } from '../lib/wakeLock';
 import { changeBeep, countdownBeep, speak, spokenDuration, unlockAudio } from '../lib/cues';
 import { cx } from '../lib/cx';
+import { resetThemeColor, setThemeColor } from '../lib/themeColor';
 import { Button } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
 import { ZoneChip } from '../ui/Badges';
-import { RideProfile } from '../components/RideProfile';
+import { RideWheel } from '../components/RideWheel';
 import { IntervalList } from '../components/IntervalList';
 import styles from './PlayerPage.module.css';
 
@@ -201,13 +202,30 @@ function Player(props: { ride: Ride }) {
     });
   };
 
-  const zoneStyle = () => ({
-    '--zone': `var(--zone-${segment().zone})`,
-    '--zone-ink': `var(--zone-${segment().zone}-ink)`,
-  });
+  const zoneStyle = () => {
+    const zone = segment().zone;
+    return {
+      '--zone': `var(--zone-${zone})`,
+      '--zone-ink': `var(--zone-${zone}-ink)`,
+      '--zone-fade': `var(--zone-${zone}-fade)`,
+    };
+  };
+
+  // The status bar takes the zone colour too, so the whole screen reads as the zone.
+  createEffect(() => setThemeColor(`--zone-${segment().zone}`));
+  onCleanup(resetThemeColor);
+
+  // Sized to the wheel's centre: longer times need smaller digits.
+  const countdown = () => formatCountdown(left());
+  const countdownSize = () =>
+    countdown().length <= 4
+      ? styles.countdownShort
+      : countdown().length <= 5
+        ? styles.countdownMedium
+        : styles.countdownLong;
 
   return (
-    <div class={styles.player} style={zoneStyle()}>
+    <div class={cx(styles.player, !running() && styles.paused)} style={zoneStyle()}>
       <header class={styles.top}>
         <button
           type="button"
@@ -215,23 +233,18 @@ function Player(props: { ride: Ride }) {
           onClick={() => goBack('/')}
           aria-label="Minimize player (the ride keeps going)"
         >
-          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
             <path
               d="M6 9l6 6 6-6"
               fill="none"
               stroke="currentColor"
-              stroke-width="2.25"
+              stroke-width="3"
               stroke-linecap="round"
               stroke-linejoin="round"
             />
           </svg>
         </button>
-        <div class={styles.titleBlock}>
-          <span class={styles.rideName}>{props.ride.name}</span>
-          <span class={styles.rideTime}>
-            {formatClock(elapsed())} / {formatClock(total)}
-          </span>
-        </div>
+        <span class={styles.rideName}>{props.ride.name}</span>
         <Show when={floatingTimerSupported()}>
           <button
             type="button"
@@ -249,18 +262,43 @@ function Player(props: { ride: Ride }) {
         </button>
       </header>
 
-      <section class={cx(styles.hero, !running() && styles.heroPaused)}>
-        <HeartRateBadge class={styles.heartRate} />
+      <div class={styles.zoneRow}>
         <div class={styles.zoneLine} aria-live="polite">
-          <span class={styles.zoneLabel}>
+          <span class={cx(styles.zoneLabel, segment().test && styles.zoneLabelTest)}>
             {segment().test ? 'FTP test' : `Zone ${segment().zone}`}
           </span>
           <span class={styles.zoneName}>
             {segment().test ? 'Best steady 20 minutes' : ZONE_INFO[segment().zone].name}
           </span>
         </div>
+        <HeartRateBadge class={styles.heartRate} />
+      </div>
 
-        <div class={styles.target}>
+      <div class={styles.dial}>
+        <RideWheel
+          variant="hub"
+          class={styles.wheel}
+          segments={props.ride.segments}
+          elapsed={elapsed()}
+          intervalProgress={progress()}
+          heartRate={heartRateTrace()}
+          label={`The whole ride: interval ${index() + 1} of ${timed.length}, ${formatClock(elapsed())} done`}
+        >
+          <span
+            class={cx(styles.countdown, countdownSize())}
+            role="timer"
+            aria-label="Time left in this interval"
+          >
+            {countdown()}
+          </span>
+          <span class={styles.countdownLabel} aria-hidden="true">
+            left
+          </span>
+        </RideWheel>
+      </div>
+
+      <div class={styles.below}>
+        <div>
           <Show
             when={ftp()}
             fallback={
@@ -270,40 +308,30 @@ function Player(props: { ride: Ride }) {
             }
           >
             {(f) => (
-              <Show
-                when={!segment().test}
-                fallback={
-                  <span class={styles.watts}>
-                    <span class={styles.approx}>≈</span>
-                    {testTargetWatts(f())}
-                    <span class={styles.unit}>W</span>
-                  </span>
-                }
-              >
-                <span class={styles.watts}>
+              <span class={styles.watts}>
+                <Show
+                  when={!segment().test}
+                  fallback={
+                    <>
+                      <span class={styles.approx}>≈</span>
+                      {testTargetWatts(f())}
+                    </>
+                  }
+                >
                   {formatWattRange(wattRange(f(), segment().zone))}
-                  <span class={styles.unit}>W</span>
-                </span>
-              </Show>
+                </Show>
+                <span class={styles.unit}>W</span>
+              </span>
             )}
           </Show>
         </div>
 
         <Show when={segment().test && (elapsed() - segment().start < 20 || left() < 20)}>
-          <div class={styles.cue}>Note your total output (kJ) now</div>
+          <p class={styles.cue}>Note your total output (kJ) now</p>
         </Show>
         <Show when={!segment().test && segment().label}>
-          <div class={styles.cue}>{segment().label}</div>
+          <p class={styles.cue}>{segment().label}</p>
         </Show>
-
-        <div class={styles.countdown} role="timer" aria-label="Time left in this interval">
-          {formatCountdown(left())}
-        </div>
-
-        <div class={styles.segTrack} aria-hidden="true">
-          <div class={styles.segFill} style={{ width: `${progress() * 100}%` }} />
-        </div>
-
         <Show when={!started()}>
           <p class={styles.ready}>Get set on the bike, then tap Start.</p>
           <Show when={floatingTimerSupported() && !floatingTimerOpen()}>
@@ -313,7 +341,7 @@ function Player(props: { ride: Ride }) {
           </Show>
         </Show>
         <Show when={started() && !running()}>
-          <p class={styles.ready}>Paused</p>
+          <p class={styles.pausedTag}>Paused</p>
         </Show>
         <Show when={floatError()}>
           {(message) => (
@@ -322,36 +350,30 @@ function Player(props: { ride: Ride }) {
             </p>
           )}
         </Show>
-      </section>
-
-      <div class={styles.next}>
-        <Show when={upcoming()} fallback={<span class={styles.nextLabel}>Last interval</span>}>
-          {(n) => (
-            <>
-              <span class={styles.nextLabel}>Next</span>
-              <ZoneChip zone={n().zone} test={n().test} />
-              <span class={styles.nextName}>
-                {n().test ? 'FTP test' : ZONE_INFO[n().zone].name}
-              </span>
-              <span class={styles.nextMeta}>
-                {formatDuration(n().seconds)}
-                <Show when={ftp() && !n().test}>
-                  {' · '}
-                  {formatWattRange(wattRange(ftp()!, n().zone))} W
-                </Show>
-              </span>
-            </>
-          )}
-        </Show>
       </div>
 
-      <section class={styles.overview} aria-label="Whole ride">
-        <RideProfile
-          segments={props.ride.segments}
-          elapsed={elapsed()}
-          heartRate={heartRateTrace()}
-          class={styles.profile}
-        />
+      <div class={styles.sheet}>
+        <div class={styles.next}>
+          <Show when={upcoming()} fallback={<span class={styles.nextLabel}>Last interval</span>}>
+            {(n) => (
+              <>
+                <span class={styles.nextLabel}>Next</span>
+                <ZoneChip zone={n().zone} test={n().test} />
+                <span class={styles.nextName}>
+                  {n().test ? 'FTP test' : ZONE_INFO[n().zone].name}
+                </span>
+                <span class={styles.nextMeta}>
+                  {formatDuration(n().seconds)}
+                  <Show when={ftp() && !n().test}>
+                    {' · '}
+                    {formatWattRange(wattRange(ftp()!, n().zone))} W
+                  </Show>
+                </span>
+              </>
+            )}
+          </Show>
+        </div>
+
         <div class={styles.totals}>
           <span>{formatClock(elapsed())} done</span>
           <span>
@@ -359,57 +381,57 @@ function Player(props: { ride: Ride }) {
           </span>
           <span>{formatClock(total - elapsed())} left</span>
         </div>
-      </section>
 
-      <div class={styles.controls}>
-        <button
-          type="button"
-          class={styles.skip}
-          onClick={previous}
-          disabled={!started()}
-          aria-label="Previous interval"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M7 5v14M19 5l-9 7 9 7z"
-              fill="currentColor"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </button>
-        <Button variant="primary" size="xl" block onClick={togglePause}>
-          {!started() ? 'Start' : running() ? 'Pause' : 'Resume'}
-        </Button>
-        <button
-          type="button"
-          class={styles.skip}
-          onClick={next}
-          disabled={!started()}
-          aria-label="Next interval"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M17 5v14M5 5l9 7-9 7z"
-              fill="currentColor"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </button>
+        <div class={styles.controls}>
+          <button
+            type="button"
+            class={styles.skip}
+            onClick={previous}
+            disabled={!started()}
+            aria-label="Previous interval"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M7 5v14M19 5l-9 7 9 7z"
+                fill="currentColor"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+          <Button variant="primary" size="xl" block onClick={togglePause}>
+            {!started() ? 'Start' : running() ? 'Pause' : 'Resume'}
+          </Button>
+          <button
+            type="button"
+            class={styles.skip}
+            onClick={next}
+            disabled={!started()}
+            aria-label="Next interval"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M17 5v14M5 5l9 7-9 7z"
+                fill="currentColor"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <details class={styles.all}>
+          <summary>All intervals</summary>
+          <IntervalList
+            segments={props.ride.segments}
+            ftp={ftp()}
+            currentIndex={started() ? index() : undefined}
+            compact
+          />
+        </details>
       </div>
-
-      <details class={styles.all}>
-        <summary>All intervals</summary>
-        <IntervalList
-          segments={props.ride.segments}
-          ftp={ftp()}
-          currentIndex={started() ? index() : undefined}
-          compact
-        />
-      </details>
 
       <Dialog
         open={ending()}

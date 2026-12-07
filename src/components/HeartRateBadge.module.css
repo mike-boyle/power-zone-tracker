@@ -1,29 +1,45 @@
+/* A race tag: white, ink-edged and a little off square, on any zone colour. */
 .badge {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1-5);
-  min-height: 40px;
+  min-height: 46px;
   padding: 0 var(--space-3);
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, currentColor 14%, transparent);
-  color: inherit;
-  font-weight: var(--weight-bold);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border: var(--stroke) solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  font-style: italic;
+  font-weight: var(--weight-black);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  transform: rotate(2deg);
 }
 
+/* Narrow, on two lines: it shares a row with the big zone label. */
 .connect {
-  font-size: var(--text-sm);
+  padding: 0 var(--space-2);
+  font-size: var(--text-2xs);
+  line-height: 1.2;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: normal;
+}
+
+.connectText {
+  max-width: 7.5ch;
 }
 
 .icon {
   width: 20px;
   height: 20px;
   flex: none;
+  color: var(--color-heart-on-paper);
 }
 
 .value {
-  font-size: var(--text-2xl);
+  font-size: var(--text-3xl);
+  font-stretch: var(--stretch-narrow);
   line-height: 1;
   min-width: 2ch;
 }

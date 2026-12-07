@@ -68,7 +68,7 @@ export function FloatingTimerPage() {
               when={state.settings.ftp !== null}
               fallback="Watts need your FTP. Until you set it, the countdown stays the big one."
             >
-              The other one sits in the top corner, beside the zone.
+              The other one sits with the zone at the top.
             </Show>
           </p>
         </div>
@@ -111,8 +111,8 @@ export function FloatingTimerPage() {
             />
           </div>
           <Toggle
-            label="Progress bar"
-            description="How far through the ride you are."
+            label="Ride wheel"
+            description="The whole ride and where you are on it, with the ride time inside. Off gives the big number the full width."
             checked={layout().rideBar}
             onChange={(rideBar) => change({ rideBar })}
           />

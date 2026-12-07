@@ -56,7 +56,9 @@ function draw(ctx: CanvasRenderingContext2D): void {
   else if (document.visibilityState === 'visible') void closeCanvasPip();
   // Read every frame, so a layout change shows up in the open window straight away.
   const { ftp, floatingTimer: layout } = state.settings;
-  drawTimerCard(ctx, timerCard(now, ftp, heartRate.bpm(), layout, lastElapsed), readCardPalette());
+  const card = timerCard(now, ftp, heartRate.bpm(), layout, lastElapsed);
+  // `cached` outlives the ride, so the wheel is still there on the "Saved" card.
+  drawTimerCard(ctx, card, readCardPalette(), cached?.segments);
 }
 
 function skip(to: (segments: readonly TimedSegment[], seconds: number) => number): void {

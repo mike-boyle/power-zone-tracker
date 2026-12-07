@@ -1,3 +1,4 @@
+/* Ink, so it stands apart from the orange page header under it. */
 .banner {
   position: sticky;
   top: 0;
@@ -9,8 +10,8 @@
   height: calc(var(--safe-top) + var(--banner-height));
   padding: calc(var(--safe-top) + var(--space-2)) calc(var(--safe-right) + var(--space-4))
     var(--space-2) calc(var(--safe-left) + var(--space-4));
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--color-ink);
+  color: var(--color-paper);
   text-decoration: none;
   font-size: var(--text-sm);
 }
@@ -19,7 +20,7 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--color-success);
+  background: var(--color-accent);
   animation: pulse 1.6s ease-in-out infinite;
 }
 
@@ -32,7 +33,10 @@
 }
 
 .cta {
-  font-weight: var(--weight-bold);
+  color: var(--color-accent);
+  font-style: italic;
+  font-weight: var(--weight-black);
+  text-transform: uppercase;
 }
 
 @keyframes pulse {

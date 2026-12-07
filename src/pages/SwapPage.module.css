@@ -10,8 +10,8 @@
 }
 
 .restore {
-  font-weight: var(--weight-semibold);
-  color: var(--color-accent);
+  font-weight: var(--weight-bold);
+  color: var(--color-link);
 }
 
 .delta {
