@@ -19,7 +19,7 @@ rides, multi-week programs with progression, and the watt range for each zone.
 ## Commands
 
 ```sh
-bun run dev        # Vite dev server on :5173 (also exposed on the LAN for phone testing)
+bun run dev        # Bun dev server on :5173 (also exposed on the LAN for phone testing)
 bun run verify     # bun check + bun lint + bun test + bun fmt --check. Run before every commit.
 bun run build      # typecheck + production build to dist/
 bun run preview    # serve dist/ on :4173 (service worker only runs in this mode)
@@ -41,17 +41,25 @@ public, which is fine because the app holds no secrets (user data is on-device o
 ## Stack and why
 
 - **Solid 1.9** (`solid-js` v1 line). Solid 2.0 was released 2026-11-17, but
-  `vite-plugin-solid` and `babel-preset-solid` only support it on `next` tags so far.
-  Migrate once those reach `latest`.
-- **Bun 1.5** (switched from npm/Vitest/Prettier on 2026-12-18) for package management,
-  type checking (`bun check`), linting (`bun lint`), unit tests (`bun test`), and
-  formatting (`bun fmt`), configured in `bunfig.toml` (`no-unassigned-vars` is disabled
-  for SolidJS `ref={el}` bindings). `typescript` stays in `devDependencies` for editor LSP
-  support since `bun check` is CLI-only.
-- **Vite 8, TypeScript 7** (strict, `noUncheckedIndexedAccess`). Vite still handles `dev`,
-  `build`, and `preview` (run under Bun via `bun --bun vite`) for `vite-plugin-solid`.
-- **CSS Modules** with `localsConvention: 'camelCaseOnly'`: write class names in
-  camelCase (`.statusDone`), never hyphenated, or the lookup is `undefined`.
+  `babel-preset-solid` only supports it on `next` tags so far. Migrate once it reaches
+  `latest`.
+- **Bun 1.5** (switched from npm/Vitest/Prettier/Vite on 2026-12-18) for package
+  management, type checking (`bun check`), linting (`bun lint`), unit tests (`bun test`),
+  formatting (`bun fmt`), bundling (`scripts/build.ts`), and dev/preview servers
+  (`scripts/dev.ts`, `scripts/preview.ts`). Configured in `bunfig.toml` (`no-unassigned-vars`
+  is disabled for SolidJS `ref={el}` bindings). `typescript` stays in `devDependencies`
+  for editor LSP support since `bun check` is CLI-only.
+  - **Bundler glue (`scripts/`)**: `scripts/solidPlugin.ts` compiles `.tsx` with
+    `@babel/core` + `@babel/preset-typescript` + `babel-preset-solid` (cached by `mtime`
+    in dev) and marks `public/` links in `index.html` external so PWA assets stay unhashed.
+    `scripts/build.ts` extracts `.woff2` files into `dist/assets/` via `onResolve` because
+    Bun's CSS bundler otherwise base64-inlines `url()` assets under 128 kB. `scripts/dev.ts`
+    uses cached in-memory `Bun.build()` + `fs.watch` + SSE `/__reload` rather than
+    `Bun.serve`'s built-in HMR because Bun 1.5's HMR omits bindings for `.module.css`
+    imports (`ReferenceError: import_*_module is not defined`).
+- **TypeScript 7** (strict, `noUncheckedIndexedAccess`).
+- **CSS Modules** (handled natively by Bun's CSS bundler): write class names in
+  camelCase (`.statusDone`), never hyphenated, so `styles.statusDone` lookups match.
 - **Design tokens** in `src/styles/tokens.css`, two layers:
   primitives (`--p-*`, raw palette) and semantic tokens (`--color-*`, `--zone-N`,
   `--zone-N-ink`, `--zone-N-fade`, `--wheel-*`, `--type-*`, spacing, type scale, radii,

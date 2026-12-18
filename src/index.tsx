@@ -18,14 +18,14 @@ render(() => <App />, root);
 requestPersistentStorage();
 reconnectRememberedHeartRate();
 
-if (import.meta.env.DEV) {
+if (process.env.NODE_ENV !== 'production') {
   // Console helpers for checking UI the browser pane can't do for real:
   // `pzt.simulateHeartRate()` fakes a strap; `pzt.previewFloatingTimer()` draws
   // the picture-in-picture timer in the page (call the result to remove it).
   Object.assign(window, { pzt: { simulateHeartRate, previewFloatingTimer } });
 }
 
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch((error) => {
       console.warn('Service worker registration failed', error);

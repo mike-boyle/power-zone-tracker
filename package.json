@@ -5,9 +5,9 @@
   "type": "module",
   "description": "Phone-friendly power zone training plans and ride timer for an indoor bike.",
   "scripts": {
-    "dev": "bun --bun vite",
-    "build": "bun check && bun --bun vite build",
-    "preview": "bun --bun vite preview",
+    "dev": "bun scripts/dev.ts",
+    "build": "bun check && bun scripts/build.ts",
+    "preview": "bun scripts/preview.ts",
     "verify": "bun check && bun lint --max-warnings 0 && bun test && bun fmt --check"
   },
   "dependencies": {
@@ -15,10 +15,12 @@
     "solid-js": "^1.9.20"
   },
   "devDependencies": {
+    "@babel/core": "^8.1.9",
+    "@babel/preset-typescript": "^8.1.8",
+    "@types/babel__core": "^7.20.5",
     "@types/bun": "^1.4.5",
     "@types/web-bluetooth": "^0.0.22",
-    "typescript": "^7.0.2",
-    "vite": "^8.3.8",
-    "vite-plugin-solid": "^2.11.17"
+    "babel-preset-solid": "^1.9.19",
+    "typescript": "^7.0.2"
   }
 }

@@ -46,7 +46,7 @@ Live at **https://mike-boyle.github.io/power-zone-tracker/**. Every push to `mai
 deploys there through GitHub Actions. On your phone, open it and use **Add to Home
 Screen** so it runs full-screen and keeps its data.
 
-For local testing, open the "Network" URL Vite prints on your phone (same Wi-Fi).
+For local testing, open the "Network" URL the dev server prints on your phone (same Wi-Fi).
 Screen wake lock and offline support only work over HTTPS, so use the live site for
 real rides.
 
