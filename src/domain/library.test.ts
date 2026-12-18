@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { RIDES, getRide, FTP_TEST_RIDE_ID } from './library';
 import { totalSeconds } from './ride';
 

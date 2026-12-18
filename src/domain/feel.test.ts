@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { suggestFtpChange, type Feel, type RatedRide } from './feel';
 import type { RideType } from './ride';
 

@@ -21,13 +21,12 @@ jobs:
       pages: ${{ steps.pages.outputs.enabled }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run check
-      - run: npm run build
+          bun-version: '1.5'
+      - run: bun install --frozen-lockfile
+      - run: bun run verify
+      - run: bun run build
 
       # Deploy only once GitHub Pages is switched on for the repo
       # (Settings → Pages → Source: GitHub Actions). Until then CI still runs.

@@ -7,7 +7,7 @@
     "moduleDetection": "force",
     "jsx": "preserve",
     "jsxImportSource": "solid-js",
-    "types": ["vite/client", "web-bluetooth"],
+    "types": ["vite/client", "web-bluetooth", "bun"],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noUnusedLocals": true,

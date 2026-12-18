@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { DEFAULT_TIMER_LAYOUT, isDefaultTimerLayout, normalizeTimerLayout } from './timerLayout';
 
 describe('normalizeTimerLayout', () => {

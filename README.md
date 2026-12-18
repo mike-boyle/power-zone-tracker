@@ -38,8 +38,8 @@ All data stays on your device (browser storage). Use **You → Save backup** now
 ## Running it
 
 ```sh
-npm install
-npm run dev
+bun install
+bun run dev
 ```
 
 Live at **https://mike-boyle.github.io/power-zone-tracker/**. Every push to `main`
@@ -53,8 +53,9 @@ real rides.
 ## Development
 
 ```sh
-npm run check   # typecheck, unit tests, formatting
-npm run build   # production build in dist/
+bun run verify  # typecheck, lint, unit tests, formatting
+bun run build   # typecheck and production build in dist/
+bun fmt         # format files
 ```
 
 See [CLAUDE.md](CLAUDE.md) for architecture and conventions.

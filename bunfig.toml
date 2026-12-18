@@ -1,0 +1,8 @@
+[fmt]
+printWidth = 100
+singleQuote = true
+trailingComma = "all"
+
+[lint.rules]
+# SolidJS compiles `ref={el}` into an assignment to `el`, which this rule doesn't see.
+"no-unassigned-vars" = "off"

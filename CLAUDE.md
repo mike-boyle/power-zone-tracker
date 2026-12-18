@@ -14,19 +14,25 @@ rides, multi-week programs with progression, and the watt range for each zone.
   data, or a change in what the app is for.
 - **Standing authorization to commit and push directly to `main`.** No branches, no
   pull requests. Commit in sensible chunks with clear messages and push when a piece
-  of work is done and `npm run check` passes.
+  of work is done and `bun run verify` passes.
 
 ## Commands
 
 ```sh
-npm run dev        # Vite dev server on :5173 (also exposed on the LAN for phone testing)
-npm run check      # typecheck + unit tests + prettier check. Run before every commit.
-npm run build      # typecheck + production build to dist/
-npm run preview    # serve dist/ on :4173 (service worker only runs in this mode)
-npm run format     # prettier --write
+bun run dev        # Vite dev server on :5173 (also exposed on the LAN for phone testing)
+bun run verify     # bun check + bun lint + bun test + bun fmt --check. Run before every commit.
+bun run build      # typecheck + production build to dist/
+bun run preview    # serve dist/ on :4173 (service worker only runs in this mode)
+bun check          # Bun native TypeScript type checker
+bun lint           # Bun native linter (bun lint --fix to autofix)
+bun test           # Bun native unit test runner (bun test --watch for watch mode)
+bun fmt            # Bun native formatter (configured in bunfig.toml)
 ```
 
-CI (`.github/workflows/ci.yml`) runs `check` and `build` on every push to `main`,
+The aggregate gate is named `verify` (rather than `check`) so `bun check` stays unshadowed as
+Bun's built-in type checker.
+
+CI (`.github/workflows/ci.yml`) runs `verify` and `build` on every push to `main`,
 then deploys `dist/` to GitHub Pages (enabled 2026-11-25, source: GitHub Actions).
 Live at https://mike-boyle.github.io/power-zone-tracker/ — every push to `main` ships
 to the owner's phone, so keep `main` working. The repo is private; the Pages site is
@@ -37,7 +43,13 @@ public, which is fine because the app holds no secrets (user data is on-device o
 - **Solid 1.9** (`solid-js` v1 line). Solid 2.0 was released 2026-11-17, but
   `vite-plugin-solid` and `babel-preset-solid` only support it on `next` tags so far.
   Migrate once those reach `latest`.
-- **Vite 8, TypeScript 7** (strict, `noUncheckedIndexedAccess`), **Vitest 5**.
+- **Bun 1.5** (switched from npm/Vitest/Prettier on 2026-12-18) for package management,
+  type checking (`bun check`), linting (`bun lint`), unit tests (`bun test`), and
+  formatting (`bun fmt`), configured in `bunfig.toml` (`no-unassigned-vars` is disabled
+  for SolidJS `ref={el}` bindings). `typescript` stays in `devDependencies` for editor LSP
+  support since `bun check` is CLI-only.
+- **Vite 8, TypeScript 7** (strict, `noUncheckedIndexedAccess`). Vite still handles `dev`,
+  `build`, and `preview` (run under Bun via `bun --bun vite`) for `vite-plugin-solid`.
 - **CSS Modules** with `localsConvention: 'camelCaseOnly'`: write class names in
   camelCase (`.statusDone`), never hyphenated, or the lookup is `undefined`.
 - **Design tokens** in `src/styles/tokens.css`, two layers:

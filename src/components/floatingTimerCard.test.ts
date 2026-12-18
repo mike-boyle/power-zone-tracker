@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { timerCard } from './floatingTimerCard';
 import { rideStatus } from '../state/clock';
 import { parseIntervals, withTimes } from '../domain/ride';

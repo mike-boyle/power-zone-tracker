@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { WHEEL_STYLES, angleAt, heartRateRings, sectorPath, wheelArcs, wheelPoint } from './wheel';
 import { parseIntervals } from './ride';
 
